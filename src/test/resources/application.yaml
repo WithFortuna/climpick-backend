@@ -1,0 +1,22 @@
+spring:
+  application:
+    name: limbing
+
+  config:
+    import:
+      - classpath:config/database.yml
+      - classpath:config/auth.yml
+      - classpath:config/docs.yml
+      - classpath:config/messaging.yml
+      - classpath:config/s3.yml
+      - classpath:config/notification.yml
+      - classpath:config/profile.yml
+      - classpath:config/idempotency.yml
+      - classpath:config/rank.yml
+      - classpath:config/experiment.yml
+
+  # 크롤 JSON 벌크 업로드(어드민)용. 단일 파일이 수십 MB까지 커질 수 있어 한도를 넉넉히 둔다.
+  servlet:
+    multipart:
+      max-file-size: 128MB
+      max-request-size: 128MB

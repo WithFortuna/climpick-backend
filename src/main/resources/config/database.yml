@@ -1,0 +1,49 @@
+spring:
+  datasource:
+    url: ${RDB_URL}
+    username: ${RDB_USERNAME}
+    password: ${RDB_PASSWORD}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      connection-timeout: 5000
+      validation-timeout: 5000
+      maximum-pool-size: 10
+      data-source-properties:
+        rewriteBatchedStatements: true
+
+  data:
+    redis:
+      host: ${REDIS_HOST}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+      timeout: 2000ms
+      ssl:
+        enabled: ${REDIS_SSL_ENABLED:false}
+
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    baseline-on-migrate: true
+    ignore-migration-patterns: ${FLYWAY_IGNORE_MIGRATION_PATTERNS}
+
+  # 미완료 event publication 복구는 재기동 일괄 재발행이 아니라 EventPublicationResubmitScheduler 의
+  # 주기 재발행으로 한다. Blue-Green 배포에서는 부팅 인스턴스의 일괄 재발행이 아직 실행 중인 기존
+  # 인스턴스의 publication 까지 가로채, 상대 delta 방식 카운트 리스너(user_stats)가 이중 반영된다.
+  # 주기 재발행은 staleness 모니터가 FAILED 로 전이시킨 건만 다시 태우므로 실행 중인 건을 건드리지 않는다.
+  # 리스너 멱등성 요구는 그대로 유지된다 — 재발행 자체는 여전히 일어난다.
+  modulith:
+    events:
+      republish-outstanding-events-on-restart: false
+      jdbc:
+        schema-initialization:
+          enabled: false
+      completion-mode: archive
+      # 각 상태에 이 시간 이상 머문 publication 을 Modulith 내장 모니터가 FAILED 로 전이시킨다.
+      # 재발행 스케줄러는 FAILED 만 집으므로, 이 설정이 없으면 재발행이 영영 일어나지 않는다.
+      # 세 상태를 모두 채워야 한다 — 비우면 0(=즉시 stale)으로 읽혀 그 상태의 publication 이 전부 FAILED 가 된다.
+      # 값은 리스너 최악 소요(스레드풀 대기 포함)보다 넉넉히 커야 살아있는 작업을 오판하지 않는다.
+      staleness:
+        published: 10m
+        processing: 10m
+        resubmitted: 10m
+        check-intervall: 1m # 철자 주의: Modulith 프로퍼티 이름이 intervall (L 두 개)

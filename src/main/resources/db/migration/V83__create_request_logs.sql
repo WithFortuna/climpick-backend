@@ -1,0 +1,25 @@
+-- 사용자 요청 트래킹 로그 (분석용, 보관 기간 지나면 배치 삭제)
+CREATE TABLE request_logs (
+    id                  BIGINT       NOT NULL AUTO_INCREMENT,
+    request_id          CHAR(36)     NOT NULL,
+    user_id             BIGINT       NULL,
+    role                VARCHAR(20)  NULL,
+    method              VARCHAR(8)   NOT NULL,
+    path                VARCHAR(512) NOT NULL,
+    route_pattern       VARCHAR(255) NULL,
+    path_variables      JSON         NULL,
+    query_params        JSON         NULL,
+    content_type        VARCHAR(100) NULL,
+    request_body        JSON         NULL,
+    body_omitted_reason VARCHAR(20)  NULL,
+    status              SMALLINT     NOT NULL,
+    duration_ms         INT          NOT NULL,
+    user_agent          VARCHAR(255) NULL,
+    client_meta         JSON         NULL,
+    occurred_at         DATETIME(6)  NOT NULL,
+    PRIMARY KEY (id),
+    UNIQUE KEY uk_request_logs_request_id (request_id),
+    INDEX idx_request_logs_user_occurred (user_id, occurred_at),
+    INDEX idx_request_logs_occurred (occurred_at),
+    INDEX idx_request_logs_route_occurred (route_pattern, occurred_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

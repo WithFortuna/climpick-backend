@@ -1,0 +1,12 @@
+idempotency:
+  # false 면 Idempotency-Key 헤더를 무시한다. 멱등키 테이블 장애 시 긴급 우회용.
+  enabled: true
+  key-max-length: 64
+  # IN_PROGRESS 점유 시간. 처리 중 인스턴스가 죽으면 이 시간 뒤 재전송이 넘겨받는다. 가장 긴 쓰기 요청보다 길어야 한다.
+  lease: PT30S
+  # 완료된 키 보관 기간. 지나면 정리 배치가 지우고 같은 키의 재전송은 새 요청으로 처리된다.
+  retention: PT24H
+  # 저장할 응답 본문 상한. 넘으면 저장하지 않고 키를 풀어 재전송이 다시 실행된다.
+  response-max-bytes: 1048576
+  purge-batch-size: 1000
+  purge-interval-ms: 3600000

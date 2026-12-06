@@ -1,0 +1,17 @@
+[%autowidth.stretch, cols="h,a"]
+|===
+|Base package
+|`com.limbing.limbing.record`
+|Bean references
+|* `c.l.l.c.storage.MediaUrlResolver` (in Common)
+* `c.l.l.u.UserApi` (in User)
+* `c.l.l.g.ProblemAttemptApi` (in Gym)
+* `c.l.l.g.ResolveProblemApi` (in Gym)
+* `c.l.l.g.ProposeSchemeItemApi` (in Gym)
+* `c.l.l.g.GymApi` (in Gym)
+|Aggregate roots
+|* `c.l.l.r.internal.domain.Record`
+* `c.l.l.r.internal.domain.RecordProcessingOutbox`
+* `c.l.l.r.internal.domain.RecordVideoDeletion`
+* `c.l.l.r.internal.domain.WorkoutSession`
+|===

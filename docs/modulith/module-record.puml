@@ -1,0 +1,34 @@
+@startuml
+title <size:24>Record</size>
+
+set separator none
+top to bottom direction
+
+<style>
+  root {
+    BackgroundColor: #ffffff
+    FontColor: #444444
+  }
+</style>
+
+!include <C4/C4>
+!include <C4/C4_Context>
+!include <C4/C4_Component>
+
+System_Boundary("LimbingApplication_boundary", "LimbingApplication", $tags="") {
+  Container_Boundary("LimbingApplication.LimbingApplication_boundary", "LimbingApplication", $tags="") {
+    Component(LimbingApplication.LimbingApplication.Common, "Common", $techn="Module", $descr="", $tags="", $link="")
+    Component(LimbingApplication.LimbingApplication.Gym, "Gym", $techn="Module", $descr="", $tags="", $link="")
+    Component(LimbingApplication.LimbingApplication.User, "User", $techn="Module", $descr="", $tags="", $link="")
+    Component(LimbingApplication.LimbingApplication.Record, "Record", $techn="Module", $descr="", $tags="", $link="")
+  }
+
+}
+
+Rel(LimbingApplication.LimbingApplication.Record, LimbingApplication.LimbingApplication.Common, "uses", $techn="", $tags="", $link="")
+Rel(LimbingApplication.LimbingApplication.Record, LimbingApplication.LimbingApplication.User, "uses", $techn="", $tags="", $link="")
+Rel(LimbingApplication.LimbingApplication.Record, LimbingApplication.LimbingApplication.Gym, "uses", $techn="", $tags="", $link="")
+
+SHOW_LEGEND(true)
+hide stereotypes
+@enduml

@@ -1,0 +1,20 @@
+[%autowidth.stretch, cols="h,a"]
+|===
+|Base package
+|`com.limbing.limbing.rank`
+|Bean references
+|* `c.l.l.g.GymApi` (in Gym)
+* `c.l.l.g.ClassificationApi` (in Gym)
+* `c.l.l.u.UserApi` (in User)
+* `c.l.l.g.StandardDifficultyApi` (in Gym)
+* `c.l.l.r.HomeGymApi` (in Record)
+* `c.l.l.c.CrewApi` (in Crew)
+|Events listened to
+|
+* `c.l.l.r.RecordPublishedEvent` (async) 
+* `c.l.l.g.GymDifficultyMappingChangedEvent` 
+* `c.l.l.r.RatingPopulationChangedEvent` (async) 
+* `c.l.l.r.RatingScoreChangedEvent` (async) 
+* `c.l.l.r.RatingPopulationChangedEvent` 
+* `c.l.l.r.RatingScoreChangedEvent` 
+|===

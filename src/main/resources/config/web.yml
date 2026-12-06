@@ -1,0 +1,22 @@
+server:
+  # 요청의 원본 scheme/호스트를 복원한다.
+  forward-headers-strategy: framework
+  # SIGTERM 수신 시 새 요청은 거부하고 처리 중인 요청을 마친 뒤 종료한다.
+  shutdown: graceful
+
+spring:
+  lifecycle:
+    # graceful shutdown 시 처리 중인 요청을 기다리는 최대 유예 시간.
+    # systemd TimeoutStopSec 는 이 값보다 크게 잡는다.
+    timeout-per-shutdown-phase: 30s
+
+  # 크롤 JSON 벌크 업로드(어드민)용. 단일 파일이 수십 MB까지 커질 수 있어 한도를 넉넉히 둔다.
+  servlet:
+    multipart:
+      max-file-size: 128MB
+      max-request-size: 128MB
+
+    encoding:
+      charset: UTF-8
+      force: true
+      enabled: true

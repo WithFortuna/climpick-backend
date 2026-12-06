@@ -1,0 +1,27 @@
+@startuml
+title <size:24>Crew</size>
+
+set separator none
+top to bottom direction
+
+<style>
+  root {
+    BackgroundColor: #ffffff
+    FontColor: #444444
+  }
+</style>
+
+!include <C4/C4>
+!include <C4/C4_Context>
+!include <C4/C4_Component>
+
+System_Boundary("LimbingApplication_boundary", "LimbingApplication", $tags="") {
+  Container_Boundary("LimbingApplication.LimbingApplication_boundary", "LimbingApplication", $tags="") {
+    Component(LimbingApplication.LimbingApplication.Crew, "Crew", $techn="Module", $descr="", $tags="", $link="")
+  }
+
+}
+
+SHOW_LEGEND(true)
+hide stereotypes
+@enduml

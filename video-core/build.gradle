@@ -1,0 +1,53 @@
+// 영상 후처리 공통 라이브러리 — 앱(루트)과 video-worker 가 함께 쓴다.
+// 다운로드 → 검증 → 트랜스코딩 → 썸네일 → 업로드(1~5단계)와 메시지 계약만 둔다. JPA·Modulith·웹 의존 없음.
+// 패키지는 com.limbing.video.core — 앱의 Modulith 검사·컴포넌트 스캔 범위(com.limbing.limbing) 밖이다.
+plugins {
+	id 'java-library'
+	id 'io.spring.dependency-management'
+}
+
+java {
+	toolchain {
+		languageVersion = JavaLanguageVersion.of(21)
+	}
+}
+
+repositories {
+	mavenCentral()
+}
+
+dependencyManagement {
+	imports {
+		mavenBom org.springframework.boot.gradle.plugin.SpringBootPlugin.BOM_COORDINATES
+		mavenBom "software.amazon.awssdk:bom:2.25.20"
+	}
+}
+
+dependencies {
+	api 'org.springframework:spring-context'
+	api 'io.micrometer:micrometer-core'
+	api 'org.slf4j:slf4j-api'
+	// SdkClientException/SdkServiceException 분류(VideoFailureClassification)
+	api 'software.amazon.awssdk:sdk-core'
+	// ffmpeg wrapper. 실행 바이너리(nativebin)는 쓰는 쪽이 고른다(앱: linux64 + linux-arm64, 워커: linux-arm64).
+	api 'ws.schild:jave-core:3.5.0'
+
+	compileOnly 'org.projectlombok:lombok'
+	annotationProcessor 'org.projectlombok:lombok'
+
+	testImplementation 'org.springframework.boot:spring-boot-starter-test'
+	// 테스트는 실제 ffmpeg 를 돌린다: 로컬(macOS arm64)은 osxm1, GitHub 러너(x86_64)는 linux64, 테스트 VM 러너는 linux-arm64.
+	testRuntimeOnly 'ws.schild:jave-nativebin-osxm1:3.5.0'
+	testRuntimeOnly 'ws.schild:jave-nativebin-linux64:3.5.0'
+	testRuntimeOnly 'ws.schild:jave-nativebin-linux-arm64:3.5.0'
+	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+	testCompileOnly 'org.projectlombok:lombok'
+	testAnnotationProcessor 'org.projectlombok:lombok'
+}
+
+tasks.named('test') {
+	useJUnitPlatform()
+	systemProperty 'user.timezone', 'UTC'
+	// 루트와 같은 이유로 캐시에서 뺀다(루트 build.gradle 의 test 주석).
+	outputs.cacheIf { false }
+}

@@ -1,0 +1,9 @@
+notification:
+  push:
+    # 테스트 컨텍스트는 셸에 NOTIFICATION_PUSH_ENABLED 가 켜져 있어도 Firebase 를 초기화하지 않도록 상수로 끈다.
+    enabled: false
+    fcm:
+      credentials: ""
+  achievement-push-throttle:
+    window: 5m
+    max-count: 3

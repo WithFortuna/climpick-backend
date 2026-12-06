@@ -1,0 +1,14 @@
+# 프로필 티어 컷 (HISTORY-008 D3). V69 신 척도 기준.
+# 구간은 하한 포함·상한 미포함이고, divisions 는 III → II → I 순으로 적는다.
+# 값이 하나라도 역전되면 애플리케이션이 기동하지 않는다(ProfileTierProperties).
+limbing:
+  profile:
+    tier:
+      cuts:
+        - { tier: BRONZE,   divisions: [0, 70, 140] }
+        - { tier: SILVER,   divisions: [200, 330, 460] }
+        - { tier: GOLD,     divisions: [600, 900, 1200] }
+        - { tier: EMERALD,  divisions: [1500, 2150, 2800] }
+        - { tier: DIAMOND,  divisions: [3500, 4650, 5800] }
+        - { tier: RUBY,     divisions: [7000, 8300, 9600] }
+        - { tier: MASTER,   divisions: [11000] }

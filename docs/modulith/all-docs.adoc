@@ -1,0 +1,39 @@
+== LimbingApplication
+plantuml::components.puml[,,format=svg]
+
+== Common
+plantuml::module-common.puml[,,format=svg]
+include::module-common.adoc[]
+
+== Crew
+plantuml::module-crew.puml[,,format=svg]
+include::module-crew.adoc[]
+
+== Experiment
+plantuml::module-experiment.puml[,,format=svg]
+include::module-experiment.adoc[]
+
+== Gym
+plantuml::module-gym.puml[,,format=svg]
+include::module-gym.adoc[]
+
+== Translation
+plantuml::module-translation.puml[,,format=svg]
+include::module-translation.adoc[]
+
+== User
+plantuml::module-user.puml[,,format=svg]
+include::module-user.adoc[]
+
+== Record
+plantuml::module-record.puml[,,format=svg]
+include::module-record.adoc[]
+
+== Rank
+plantuml::module-rank.puml[,,format=svg]
+include::module-rank.adoc[]
+
+== Notification
+plantuml::module-notification.puml[,,format=svg]
+include::module-notification.adoc[]
+

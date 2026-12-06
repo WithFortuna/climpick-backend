@@ -1,0 +1,12 @@
+[%autowidth.stretch, cols="h,a"]
+|===
+|Base package
+|`com.limbing.limbing.notification`
+|Bean references
+|* `c.l.l.e.ExperimentApi` (in Experiment)
+* `c.l.l.u.UserApi` (in User)
+* `c.l.l.c.CrewApi` (in Crew)
+|Events listened to
+|* `c.l.l.r.RankAchievementsUnlockedEvent` (async) 
+* `c.l.l.r.TierCelebrationPendingEvent` (async) 
+|===

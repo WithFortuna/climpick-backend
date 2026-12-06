@@ -1,0 +1,22 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:testdb
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+    # 테스트는 컨텍스트마다 풀이 따로 생기고 MySQL 컨테이너를 공유한다. 기본값(10)이면 컨텍스트가 여러 개일 때
+    # max_connections(151)를 넘어 "Too many connections" 로 컨텍스트 기동이 실패한다.
+    hikari:
+      maximum-pool-size: 3
+      minimum-idle: 1
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    show-sql: true
+  modulith:
+    events:
+      jdbc-schema-initialization:
+        enabled: true
+      # 프로드(config/database.yml)와 동일하게 완료된 publication 을 archive 테이블로 이동시킨다.
+      # V35 마이그레이션(EVENT_PUBLICATION_ARCHIVE)이 실제로 동작하는지 통합 테스트에서 검증하기 위함.
+      completion-mode: archive

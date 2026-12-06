@@ -1,0 +1,1 @@
+alter table problems rename column long_url to img_url;

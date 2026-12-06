@@ -1,0 +1,27 @@
+[%autowidth.stretch, cols="h,a"]
+|===
+|Base package
+|`com.limbing.limbing.common`
+|Spring components
+|_Configuration properties_
+
+* `c.l.l.c.security.internal.auth.JwtProperties`
+* `c.l.l.c.web.idempotency.IdempotencyProperties`
+* `c.l.l.c.web.tracking.RequestTrackingProperties`
+
+_Others_
+
+* `c.l.l.c.config.ObjectMapperConfig`
+* `c.l.l.c.config.RedisConfig`
+* `c.l.l.c.config.S3Config`
+* `c.l.l.c.security.filter.ExceptionHandlerFilter`
+* `c.l.l.c.security.filter.JwtVerificationFilter`
+* `c.l.l.c.security.filter.OnboardingAuthorizationFilter`
+* `c.l.l.c.security.internal.auth.JwtTokenParser`
+* `c.l.l.c.security.internal.infra.AccessTokenBlacklistReader`
+* `c.l.l.c.storage.MediaUrlResolver`
+* `c.l.l.c.web.idempotency.IdempotencyFilter`
+* `c.l.l.c.web.tracking.RequestTrackingFilter`
+|Aggregate roots
+|* `c.l.l.c.web.idempotency.IdempotencyKey`
+|===

@@ -1,0 +1,12 @@
+cloud:
+  aws:
+    credentials:
+      access-key: ${AWS_ACCESS_KEY}
+      secret-key: ${AWS_SECRET_KEY}
+    region:
+      static: ${S3_REGION:ap-northeast-2}
+    s3:
+      bucket: ${S3_BUCKET:}
+      endpoint: ${S3_ENDPOINT:}
+      key-prefix: ${S3_KEY_PREFIX:}
+      public-base-url: ${MEDIA_PUBLIC_BASE_URL:}

@@ -1,0 +1,11 @@
+# 통합 테스트용 더미 자격 증명. 실제 S3 를 호출하지 않고 빈 생성(플레이스홀더 해결)만 통과시킨다.
+cloud:
+  aws:
+    credentials:
+      access-key: test-access-key
+      secret-key: test-secret-key
+    region:
+      static: ap-northeast-2
+    s3:
+      bucket: test-bucket
+      key-prefix: test-prefix

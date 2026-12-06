@@ -1,0 +1,27 @@
+management:
+  endpoints:
+    web:
+      exposure:
+        # 외부에 노출할 actuator 엔드포인트. health(헬스체크) + prometheus(메트릭 스크래핑) + loggers(런타임 로그 레벨 변경, 관리자 전용).
+        include: health, prometheus, loggers
+  endpoint:
+    health:
+      # 인증된 요청에만 상세 컴포넌트 상태를 노출(비인증 호출엔 status 만).
+      show-details: when-authorized
+      probes:
+        # /actuator/health/liveness, /actuator/health/readiness 활성화
+        enabled: true
+  metrics:
+    distribution:
+      # API 꼬리 지연(p95/p99)을 Prometheus histogram_quantile 로 계산하기 위한 버킷 노출.
+      # 상·하한으로 API 응답에 의미 없는 구간의 버킷을 잘라 시리즈 수를 줄인다.
+      # record.feed.query.duration: 피드 스트림별 DB 쿼리 p95 계산용. 1ms~5s 밖 버킷을 잘라 시리즈 수(7조합 × 버킷)를 줄인다.
+      percentiles-histogram:
+        http.server.requests: true
+        record.feed.query.duration: true
+      minimum-expected-value:
+        http.server.requests: 10ms
+        record.feed.query.duration: 1ms
+      maximum-expected-value:
+        http.server.requests: 10s
+        record.feed.query.duration: 5s

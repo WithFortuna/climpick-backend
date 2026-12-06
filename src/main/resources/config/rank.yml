@@ -1,0 +1,58 @@
+# 랭크 보드 (RANK-003/004/005)
+# 값이 어긋나면(누락·겹침·역전) 애플리케이션이 기동하지 않는다(PacePusherProperties, LookbackBandProperties).
+limbing:
+  rank:
+    # 랭크 성취 알림 (RANK-008). 어긋난 값(빈 구간·역순·중복·0 이하, 음수 모집단, timeout < 1)은 기동을 막는다.
+    achievement:
+      # 전체 리더보드 진입 구간. 순위는 최대 구간까지만 세어 스냅샷에 남긴다(초과는 NULL).
+      # 최대 구간을 나중에 올리면 이전 최대 밖에 있던 사용자의 스냅샷 순위가 NULL 이라, 새 구간 안에 있으면
+      # 첫 평가에서 진입 알림이 날 수 있다.
+      leaderboard-bands: [1, 3, 10, 50, 100]
+      # 세그먼트 TOP3 판정 최소 모집단. 미만인 보드는 판정하지 않는다.
+      segment-min-population: 0
+      # kill switch. false 면 레이팅 경로(티어·리더보드·PB)는 스냅샷만 덮어쓰고 알리지 않으며,
+      # 세그먼트 경로(TOP3)는 평가 자체를 건너뛴다(플래그 미갱신).
+      notify-enabled: true
+      # 평가 풀(스레드 1) 대기열 크기. 넘치면 거부되어 rank.achievement.rejected 가 오른다.
+      executor-queue-capacity: 500
+      # 평가·덮어쓰기 트랜잭션 timeout(초). 스냅샷 잠금 대기로 커넥션을 쥐는 시간의 상한이다.
+      # 테스트 서버 평가 p99 의 3배 이상으로 정한다.
+      evaluation-timeout-seconds: 5
+    segment:
+      # Pace Pusher (RANK-005 ⑥): 점수 = k × ln(1 + v / c0) + completion-point × c
+      #   v = 기간 내 방문 일수, c = 기간 내 완등 건수. 월간은 1일 대 30일이 10배가 되도록 잡았다.
+      #   k 는 무릎점(월간 12방문 = 120pt)에서 유도한다: 월간 k = 120 / ln(1 + 12 / 4.4) ≈ 91.21, 연간은 12배(c0 = 52.8).
+      pace-pusher:
+        monthly: { k: 91.21, c0: 4.4 }
+        yearly: { k: 1094.52, c0: 52.8 }
+        completion-point: 10
+    lookback:
+      # 톺아보기 조건 구간 (RANK-004 ④). 정수 입력이라 양 끝 포함이고, 첫·끝 구간은 열린 구간(null)이다.
+      # 구간은 오름차순으로 빈틈·겹침 없이 이어 적는다.
+      bands:
+        gender:
+          - { code: MALE, label: 남자 }
+          - { code: FEMALE, label: 여자 }
+        age-band:
+          - { code: AGE_TEEN, label: 10대 이하, max: 19 }
+          - { code: AGE_20S, label: 20대, min: 20, max: 29 }
+          - { code: AGE_30S, label: 30대, min: 30, max: 39 }
+          - { code: AGE_40S, label: 40대, min: 40, max: 49 }
+          - { code: AGE_50S_PLUS, label: 50대 이상, min: 50 }
+        weight-band:
+          - { code: WEIGHT_TO_55, label: "~55kg", max: 55 }
+          - { code: WEIGHT_56_65, label: "56~65kg", min: 56, max: 65 }
+          - { code: WEIGHT_66_75, label: "66~75kg", min: 66, max: 75 }
+          - { code: WEIGHT_76_85, label: "76~85kg", min: 76, max: 85 }
+          - { code: WEIGHT_86_PLUS, label: "86kg~", min: 86 }
+        height-band:
+          - { code: HEIGHT_TO_155, label: "~155cm", max: 155 }
+          - { code: HEIGHT_156_165, label: "156~165cm", min: 156, max: 165 }
+          - { code: HEIGHT_166_175, label: "166~175cm", min: 166, max: 175 }
+          - { code: HEIGHT_176_185, label: "176~185cm", min: 176, max: 185 }
+          - { code: HEIGHT_186_PLUS, label: "186cm~", min: 186 }
+        # 리치는 에이프 인덱스(reach_cm − height_cm)로 나눈다.
+        reach-band:
+          - { code: REACH_MINUS, label: 마이너스, max: -3 }
+          - { code: REACH_ZERO, label: 0 근처, min: -2, max: 2 }
+          - { code: REACH_PLUS, label: 플러스, min: 3 }

@@ -1,0 +1,16 @@
+notification:
+  push:
+    # FCM 발송 스위치. false 면 FirebaseApp 을 만들지 않고 NoOpPushSender 가 로그만 남긴다.
+    # 로컬·CI 는 끈 채로 기동하고, 인앱 알림함은 이 값과 무관하게 쌓인다.
+    enabled: ${NOTIFICATION_PUSH_ENABLED:false}
+    # 데이터 전용 메시지(승급 연출 신호, RANK-009) 스위치. 끄면 앱은 다음 포그라운드 복귀 조회로만 연출을 본다.
+    data-message-enabled: ${NOTIFICATION_PUSH_DATA_MESSAGE_ENABLED:true}
+    fcm:
+      # Firebase 서비스 계정 JSON. base64 로 인코딩한 문자열 또는 JSON 파일 경로 둘 다 받는다.
+      # enabled=true 일 때만 읽으므로 끈 환경에서는 비워 둔다.
+      credentials: ${FCM_CREDENTIALS:}
+  # 사용자별 성취 푸시 상한. 창 안에서 max-count 건을 보냈으면 그 뒤 성취는 인앱 알림만 남긴다.
+  # 영상을 연달아 올릴 때 레이팅·세그먼트 경로에서 따로 나가는 푸시가 몰리는 것을 막는다(영상 하나에 최대 2건).
+  achievement-push-throttle:
+    window: 5m
+    max-count: 3

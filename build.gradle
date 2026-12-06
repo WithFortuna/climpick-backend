@@ -1,0 +1,185 @@
+buildscript {
+	repositories {
+		mavenCentral()
+	}
+	dependencies {
+		// Flyway Gradle 플러그인이 DB 핸들러 모듈을 플러그인 클래스패스에서 찾으므로 여기에 추가
+		classpath 'org.flywaydb:flyway-mysql:11.14.1'
+		classpath 'com.mysql:mysql-connector-j:9.7.0'
+	}
+}
+
+plugins {
+	id 'java'
+	id 'org.springframework.boot' version '4.0.6'
+	id 'io.spring.dependency-management' version '1.1.7'
+	id 'org.flywaydb.flyway' version '11.14.1'
+}
+
+group = 'com.limbing'
+version = '0.0.1-SNAPSHOT'
+
+java {
+	toolchain {
+		languageVersion = JavaLanguageVersion.of(21)
+	}
+}
+
+repositories {
+	mavenCentral()
+}
+
+ext {
+	set('springModulithVersion', "2.0.6")
+	set('springDocOpenApiVersion', "3.0.3")
+	set('springwolfVersion', "2.7.0")
+}
+
+dependencies {
+	// jpa
+	implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+	// querydsl
+	implementation 'com.querydsl:querydsl-jpa:5.1.0:jakarta'
+	annotationProcessor 'com.querydsl:querydsl-apt:5.1.0:jakarta'
+	annotationProcessor 'jakarta.annotation:jakarta.annotation-api'
+	annotationProcessor 'jakarta.persistence:jakarta.persistence-api'
+	// redis
+	implementation 'org.springframework.boot:spring-boot-starter-data-redis'
+	// amqp (rabbitmq)
+	implementation 'org.springframework.boot:spring-boot-starter-amqp'
+	// security
+	implementation 'org.springframework.boot:spring-boot-starter-security'
+	// mvc
+	implementation 'org.springframework.boot:spring-boot-starter-webmvc'
+	// 외부 HTTP 호출(소셜 제공자 API, Amplitude)용 커넥션 풀. 버전은 Boot BOM 이 관리한다.
+	implementation 'org.apache.httpcomponents.client5:httpclient5'
+	// thymeleaf (관리자 SSR 페이지)
+	implementation 'org.springframework.boot:spring-boot-starter-thymeleaf'
+	// websocket (crew chat realtime push)
+	implementation 'org.springframework.boot:spring-boot-starter-websocket'
+	// actuator
+	implementation 'org.springframework.boot:spring-boot-starter-actuator'
+	// prometheus (actuator /prometheus 엔드포인트 활성화)
+	implementation 'io.micrometer:micrometer-registry-prometheus'
+	// hibernate metrics (actuator /prometheus 에 hibernate.query.* 등 노출). 버전은 Spring Boot BOM 관리.
+	implementation 'org.hibernate.orm:hibernate-micrometer'
+	// validation
+	implementation 'org.springframework.boot:spring-boot-starter-validation'
+	// PATCH 본문에서 필드 생략과 명시적 null 구분 (JsonNullable)
+	implementation 'org.openapitools:jackson-databind-nullable:0.2.12'
+	implementation 'org.springframework.boot:spring-boot-starter-oauth2-resource-server'
+	// swagger
+	implementation "org.springdoc:springdoc-openapi-starter-webmvc-ui:${springDocOpenApiVersion}"
+	// asyncapi (RabbitMQ 메시지 계약 문서, /springwolf/asyncapi-ui.html)
+	implementation "io.github.springwolf:springwolf-amqp:${springwolfVersion}"
+	implementation "io.github.springwolf:springwolf-ui:${springwolfVersion}"
+	// spring modular monolith
+	implementation 'org.springframework.modulith:spring-modulith-starter-core'
+	implementation 'org.springframework.modulith:spring-modulith-starter-jdbc'
+	// 분산 스케줄러 락 — Blue-Green 배포로 두 인스턴스가 겹치는 동안 @Scheduled 중복 실행을 막는다
+	implementation 'net.javacrumbs.shedlock:shedlock-spring:7.9.0'
+	implementation 'net.javacrumbs.shedlock:shedlock-provider-jdbc-template:7.9.0'
+	// flyway
+    implementation 'org.springframework.boot:spring-boot-starter-flyway'
+    implementation 'org.flywaydb:flyway-mysql'
+    // s3
+    implementation 'software.amazon.awssdk:s3'
+    // ffmpeg wrapper (JAVE2) 실행 바이너리 — 썸네일 추출·트랜스코딩(:video-core).
+    //  - 운영 (Lightsail, ubuntu x86_64): linux64 — 배포 JAR 에 실린다
+    //  - 테스트 VM·self-hosted 러너 (로컬 머신 위 Ubuntu VM, aarch64): linux-arm64 — 같은 배포 JAR 에 실린다.
+    //    JAVE 는 실행 시 os.arch 로 바이너리를 고르므로(ffmpeg-amd64 / ffmpeg-aarch64) 둘 다 실어도 하나만 풀린다.
+    //    빠지면 기동은 되지만 영상 처리가 "ffmpeg executable NOT found: /tmp/jave/ffmpeg-aarch64-3.5.0" 로 전부 실패한다.
+    //  - 로컬 개발 (macOS arm64): osxm1 — developmentOnly 라 bootRun 에는 잡히고 bootJar 에서는
+    //    빠진다. 테스트 클래스패스는 developmentOnly 를 안 보므로 testRuntimeOnly 로도 건다.
+    // 다른 플랫폼에서 개발하면 해당 nativebin 을 developmentOnly + testRuntimeOnly 로 추가할 것.
+    // jave-core 와 파이프라인은 :video-core 가 가져온다. 여기서는 실행 바이너리만 고른다.
+    implementation project(':video-core')
+    implementation 'ws.schild:jave-nativebin-linux64:3.5.0'
+    implementation 'ws.schild:jave-nativebin-linux-arm64:3.5.0'
+    developmentOnly 'ws.schild:jave-nativebin-osxm1:3.5.0'
+    testRuntimeOnly 'ws.schild:jave-nativebin-osxm1:3.5.0'
+    // EXIF Orientation 읽기 — 크루 인증 사진 각인 전 회전 보정 (순수 Java)
+    implementation 'com.drewnoakes:metadata-extractor:2.19.0'
+    // FCM 푸시 발송 (Firebase Admin SDK). notification.push.enabled=true 일 때만 FirebaseApp 을 초기화한다.
+    // Firestore·Storage 모듈을 제외하면 FirebaseOptions 가 필요로 하는 google-http-client-jackson2 까지 빠져
+    // 초기화가 깨진다(FcmConfigTest 로 확인). 표준 구성 그대로 둔다.
+    implementation 'com.google.firebase:firebase-admin:9.10.0'
+
+    // 알림 문구 카탈로그(ICU MessageFormat). JDK MessageFormat 에는 select 가 없고 plural 이 언어별 규칙을 따르지 않는다.
+    implementation 'com.ibm.icu:icu4j:77.1'
+
+	runtimeOnly 'com.mysql:mysql-connector-j'
+	// 블로그 본문·사진 목록 압축(zstd). 네이티브 라이브러리를 jar 에 동봉한다(linux/amd64, darwin/aarch64 포함).
+	implementation 'com.github.luben:zstd-jni:1.5.7-21'
+	compileOnly 'org.projectlombok:lombok'
+	annotationProcessor 'org.projectlombok:lombok'
+
+	testImplementation 'org.springframework.boot:spring-boot-starter-data-jpa-test'
+	testImplementation 'org.springframework.boot:spring-boot-starter-webmvc-test'
+	testImplementation 'org.springframework.modulith:spring-modulith-starter-test'
+	// 이벤트 publication 직렬화 왕복 테스트가 컨텍스트의 EventSerializer 빈을 타입으로 받는다(main 에서는 runtime 전용).
+	testImplementation 'org.springframework.modulith:spring-modulith-events-core'
+	// 관리자 SSR 화면은 ROLE_ADMIN 이 있어야 열린다. 렌더링을 검증하려면 인증을 흉내낼 수단이 필요하다.
+	testImplementation 'org.springframework.security:spring-security-test'
+	testImplementation platform('org.testcontainers:testcontainers-bom:1.21.3')
+	testImplementation 'org.testcontainers:junit-jupiter'
+	testImplementation 'org.testcontainers:mysql'
+	testCompileOnly 'org.projectlombok:lombok'
+	testRuntimeOnly 'com.h2database:h2'
+	testRuntimeOnly 'org.flywaydb:flyway-core'
+	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+	testAnnotationProcessor 'org.projectlombok:lombok'
+}
+
+dependencyManagement {
+	imports {
+		mavenBom "org.springframework.modulith:spring-modulith-bom:${springModulithVersion}"
+        mavenBom "software.amazon.awssdk:bom:2.25.20"
+	}
+}
+
+// 운영 JVM(-Duser.timezone=UTC, deploy/limbing.service)과 동일한 타임존으로 로컬 실행한다.
+tasks.named('bootRun') {
+	systemProperty 'user.timezone', 'UTC'
+}
+
+tasks.named('test') {
+	useJUnitPlatform {
+		excludeTags 'integration'
+	}
+	// 운영 JVM(-Duser.timezone=UTC, limbing.service)과 동일한 타임존으로 실행한다.
+	// 로컬(KST)과 CI/운영(UTC)의 기본 TZ 가 다르면 시각 비교 테스트가 환경에 따라 갈린다.
+	systemProperty 'user.timezone', 'UTC'
+	// 빌드 캐시에서 뺀다. 캐시 적중은 "이 입력으로 언젠가 통과했다"는 뜻인데, 게이트에서 필요한 건
+	// "이번에 통과했다"다. 실제로 캐시 도입 직후 CI 가 테스트를 한 개도 실행하지 않은 채 초록으로
+	// 배포한 적이 있다. compileJava/compileTestJava 캐시는 그대로라 재실행 이득은 남는다.
+	outputs.cacheIf { false }
+}
+
+tasks.register('integrationTest', Test) {
+	description = '스프링 컨텍스트와 Testcontainers 가 필요한 통합 테스트 (@Tag("integration"))'
+	group = 'verification'
+	testClassesDirs = sourceSets.test.output.classesDirs
+	classpath = sourceSets.test.runtimeClasspath
+	useJUnitPlatform {
+		includeTags 'integration'
+	}
+	// 운영 JVM 과 동일한 타임존(UTC). tasks.named('test') 의 주석 참고.
+	systemProperty 'user.timezone', 'UTC'
+	// 컨테이너를 띄우므로 가벼운 단위 테스트가 먼저 끝나 실패를 빨리 알리게 한다.
+	shouldRunAfter tasks.named('test')
+	// 기본 테스트 JVM 힙(512MB)으로는 캐시된 스프링 컨텍스트(컨텍스트마다 커넥션 풀·Rabbit 리스너·톰캣)가
+	// 쌓이면서 CI 에서 OOM 이 났다. 컨텍스트 변형이 늘면 같이 늘려야 한다.
+	maxHeapSize = '2g'
+
+	// 컨테이너·DB·네트워크 상태는 태스크 입력 해시에 들어가지 않는다. 캐시 적중이
+	// "환경까지 같았다"를 보증하지 못하므로 배포 게이트로 쓸 수 없다.
+	outputs.cacheIf { false }
+}
+
+flyway {
+	url = System.getProperty("flyway.url")
+	user = System.getProperty("flyway.user")
+	password = System.getProperty("flyway.password")
+	cleanDisabled = false
+}

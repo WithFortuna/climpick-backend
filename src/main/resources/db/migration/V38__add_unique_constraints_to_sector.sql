@@ -1,0 +1,1 @@
+alter table sectors add constraint uk_sectors_gym_id_name unique (gym_id, name);

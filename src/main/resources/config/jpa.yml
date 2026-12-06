@@ -1,0 +1,12 @@
+spring:
+  jpa:
+    properties:
+      hibernate:
+        generate_statistics: true
+        log_slow_query: 1000
+        jdbc:
+          batch_size: 50
+
+logging:
+  level:
+    org.hibernate.SQL_SLOW: info

@@ -1,0 +1,43 @@
+@startuml
+title <size:24>Notification</size>
+
+set separator none
+top to bottom direction
+
+<style>
+  root {
+    BackgroundColor: #ffffff
+    FontColor: #444444
+  }
+</style>
+
+!include <C4/C4>
+!include <C4/C4_Context>
+!include <C4/C4_Component>
+
+System_Boundary("LimbingApplication_boundary", "LimbingApplication", $tags="") {
+  Container_Boundary("LimbingApplication.LimbingApplication_boundary", "LimbingApplication", $tags="") {
+    Component(LimbingApplication.LimbingApplication.Rank, "Rank", $techn="Module", $descr="", $tags="", $link="")
+    Component(LimbingApplication.LimbingApplication.Notification, "Notification", $techn="Module", $descr="", $tags="", $link="")
+    Component(LimbingApplication.LimbingApplication.Common, "Common", $techn="Module", $descr="", $tags="", $link="")
+    Component(LimbingApplication.LimbingApplication.Crew, "Crew", $techn="Module", $descr="", $tags="", $link="")
+    Component(LimbingApplication.LimbingApplication.Experiment, "Experiment", $techn="Module", $descr="", $tags="", $link="")
+    Component(LimbingApplication.LimbingApplication.Translation, "Translation", $techn="Module", $descr="", $tags="", $link="")
+    Component(LimbingApplication.LimbingApplication.User, "User", $techn="Module", $descr="", $tags="", $link="")
+  }
+
+}
+
+Rel(LimbingApplication.LimbingApplication.Notification, LimbingApplication.LimbingApplication.Rank, "listens to", $techn="", $tags="", $link="")
+Rel(LimbingApplication.LimbingApplication.Notification, LimbingApplication.LimbingApplication.Common, "depends on", $techn="", $tags="", $link="")
+Rel(LimbingApplication.LimbingApplication.Notification, LimbingApplication.LimbingApplication.Translation, "depends on", $techn="", $tags="", $link="")
+Rel(LimbingApplication.LimbingApplication.Notification, LimbingApplication.LimbingApplication.Experiment, "uses", $techn="", $tags="", $link="")
+Rel(LimbingApplication.LimbingApplication.Notification, LimbingApplication.LimbingApplication.User, "uses", $techn="", $tags="", $link="")
+Rel(LimbingApplication.LimbingApplication.Notification, LimbingApplication.LimbingApplication.Crew, "uses", $techn="", $tags="", $link="")
+Rel(LimbingApplication.LimbingApplication.Rank, LimbingApplication.LimbingApplication.Common, "depends on", $techn="", $tags="", $link="")
+Rel(LimbingApplication.LimbingApplication.Rank, LimbingApplication.LimbingApplication.User, "uses", $techn="", $tags="", $link="")
+Rel(LimbingApplication.LimbingApplication.Rank, LimbingApplication.LimbingApplication.Crew, "uses", $techn="", $tags="", $link="")
+
+SHOW_LEGEND(true)
+hide stereotypes
+@enduml

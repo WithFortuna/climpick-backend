@@ -1,0 +1,30 @@
+spring:
+  application:
+    name: limbing
+
+  config:
+    import:
+      - classpath:config/web.yml
+      - classpath:config/database.yml
+      - classpath:config/jpa.yml
+      - classpath:config/auth.yml
+      - classpath:config/docs.yml
+      - classpath:config/messaging.yml
+      - classpath:config/management.yml
+      - classpath:config/s3.yml
+      - classpath:config/notification.yml
+      - classpath:config/profile.yml
+      - classpath:config/idempotency.yml
+      - classpath:config/rank.yml
+      - classpath:config/experiment.yml
+
+logging:
+  pattern:
+    file: "%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] [%X{requestId}] %-5level %logger{36} - %msg%n%ex{full}"
+  file:
+    name: ./logs/climbing-app.log
+  logback:
+    rollingpolicy:
+      max-file-size: 10MB
+      max-history: 30
+      total-size-cap: 1GB

@@ -1,0 +1,4 @@
+rootProject.name = 'limbing'
+
+// 영상 후처리 공통(ffmpeg 파이프라인·메시지 계약).
+include 'video-core'
