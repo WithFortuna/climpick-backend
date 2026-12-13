@@ -41,56 +41,56 @@ class TierCelebrationTest {
 
     @Nested
     @DisplayName("레이팅 평가 뒤 자동 갱신")
-    class Reconciled {
+    class AdjustedByCurrentTier {
 
         @Test
         @DisplayName("언랭크로 돌아가면 null 로 내린다")
         void shouldResetToNull_whenUnranked() {
             // when
-            Tier reconciled = TierCelebration.reconciled(null, Tier.GOLD);
+            Tier adjusted = TierCelebration.adjustedByCurrentTier(null, Tier.GOLD);
 
             // then
-            assertThat(reconciled).isNull();
+            assertThat(adjusted).isNull();
         }
 
         @Test
         @DisplayName("브론즈 첫 배치는 브론즈로 채운다")
         void shouldFillBronze_whenFirstPlacedAtBronze() {
             // when
-            Tier reconciled = TierCelebration.reconciled(Tier.BRONZE, null);
+            Tier adjusted = TierCelebration.adjustedByCurrentTier(Tier.BRONZE, null);
 
             // then
-            assertThat(reconciled).isEqualTo(Tier.BRONZE);
+            assertThat(adjusted).isEqualTo(Tier.BRONZE);
         }
 
         @Test
         @DisplayName("브론즈 위로 첫 배치되면 비워 둔다 — 연출을 본 뒤 seen 이 채운다")
         void shouldStayNull_whenFirstPlacedAboveBronze() {
             // when
-            Tier reconciled = TierCelebration.reconciled(Tier.SILVER, null);
+            Tier adjusted = TierCelebration.adjustedByCurrentTier(Tier.SILVER, null);
 
             // then
-            assertThat(reconciled).isNull();
+            assertThat(adjusted).isNull();
         }
 
         @Test
         @DisplayName("강등하면 현재 티어로 내린다")
         void shouldLowerToCurrent_whenDemoted() {
             // when
-            Tier reconciled = TierCelebration.reconciled(Tier.SILVER, Tier.GOLD);
+            Tier adjusted = TierCelebration.adjustedByCurrentTier(Tier.SILVER, Tier.GOLD);
 
             // then
-            assertThat(reconciled).isEqualTo(Tier.SILVER);
+            assertThat(adjusted).isEqualTo(Tier.SILVER);
         }
 
         @ParameterizedTest(name = "현재 {0} · 축하한 티어 {1} 은 그대로")
         @CsvSource({"GOLD, GOLD", "EMERALD, GOLD", "BRONZE, BRONZE"})
         void shouldKeep_whenSameOrPromoted(Tier current, Tier celebrated) {
             // when
-            Tier reconciled = TierCelebration.reconciled(current, celebrated);
+            Tier adjusted = TierCelebration.adjustedByCurrentTier(current, celebrated);
 
             // then
-            assertThat(reconciled).isEqualTo(celebrated);
+            assertThat(adjusted).isEqualTo(celebrated);
         }
     }
 

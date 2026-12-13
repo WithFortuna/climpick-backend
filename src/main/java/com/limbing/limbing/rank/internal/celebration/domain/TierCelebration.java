@@ -21,20 +21,28 @@ public final class TierCelebration {
     }
 
     /**
-     * 레이팅 평가 뒤의 자동 갱신. 올라간 경우는 건드리지 않는다 — 그건 연출을 본 뒤 클라이언트가 seen 으로 올린다.
+     * 레이팅 평가 뒤의 자동 갱신. 축하한 티어를 현재 티어로 상한하되, 브론즈 첫 배치만 예외로 브론즈를 채운다 —
+     * 연출이 없는 티어라 클라이언트가 seen 을 보낼 기회가 없다.
+     */
+    public static Tier adjustedByCurrentTier(Tier currentTier, Tier celebratedTier) {
+        if (currentTier == LOWEST_TIER && celebratedTier == null) {
+            return LOWEST_TIER;
+        }
+        return cappedToCurrent(currentTier, celebratedTier);
+    }
+
+    /**
+     * 축하한 티어가 현재 티어를 넘지 못하게 깎는다. 언랭크(null)는 어느 티어보다 낮다. 올라간 경우는 건드리지 않는다 —
+     * 그건 연출을 본 뒤 클라이언트가 seen 으로 올린다.
      *
      * <ul>
      *   <li>언랭크로 돌아가면 null 로 내린다. 다시 배치될 때 브론즈면 브론즈로, 그 위면 pending 이 된다.</li>
-     *   <li>브론즈 첫 배치는 브론즈로 채운다. 연출이 없는 티어라 클라이언트가 seen 을 보낼 기회가 없다.</li>
      *   <li>강등은 현재 티어로 내린다. 그래야 같은 티어로 다시 올랐을 때 다시 축하한다.</li>
      * </ul>
      */
-    public static Tier reconciled(Tier currentTier, Tier celebratedTier) {
-        if (currentTier == null) {
+    private static Tier cappedToCurrent(Tier currentTier, Tier celebratedTier) {
+        if (currentTier == null || celebratedTier == null) {
             return null;
-        }
-        if (celebratedTier == null) {
-            return currentTier == LOWEST_TIER ? LOWEST_TIER : null;
         }
         return isHigher(celebratedTier, currentTier) ? currentTier : celebratedTier;
     }

@@ -87,7 +87,7 @@ public class RatingAchievementEvaluator {
     /** 스냅샷을 덮어쓰기 전에 불러야 직전 점수가 남아 있다. */
     private void publishCelebrationPending(Long userId, AchievementSnapshotJpaEntity snapshot,
                                            RatingSnapshotState current) {
-        tierCelebrationReconciler.reconcile(snapshot, snapshot.getRatingScore(), current.ratingScore())
+        tierCelebrationReconciler.applyRatingChange(snapshot, snapshot.getRatingScore(), current.ratingScore())
                 .ifPresent(tier -> {
                     eventPublisher.publishEvent(new TierCelebrationPendingEvent(userId, tier));
                     log.info("[rank-celebration] pending: userId={}, tier={}", userId, tier);

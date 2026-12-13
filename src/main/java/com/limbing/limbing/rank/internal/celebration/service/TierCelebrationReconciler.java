@@ -32,13 +32,13 @@ public class TierCelebrationReconciler {
      * @param previousScore 직전 평가가 남긴 스냅샷 점수. 호출자가 스냅샷을 덮어쓰기 전에 읽어 넘긴다
      * @param currentScore  이번 평가의 점수. 언랭크면 null
      */
-    public Optional<Tier> reconcile(AchievementSnapshotJpaEntity snapshot, BigDecimal previousScore,
-                                    BigDecimal currentScore) {
+    public Optional<Tier> applyRatingChange(AchievementSnapshotJpaEntity snapshot, BigDecimal previousScore,
+                                            BigDecimal currentScore) {
         Tier previousTier = tierOf(previousScore);
         Tier currentTier = tierOf(currentScore);
         boolean pendingBefore = TierCelebration.isPending(previousTier, snapshot.getCelebratedTier());
 
-        snapshot.updateCelebratedTier(TierCelebration.reconciled(currentTier, snapshot.getCelebratedTier()));
+        snapshot.updateCelebratedTier(TierCelebration.adjustedByCurrentTier(currentTier, snapshot.getCelebratedTier()));
 
         boolean pendingAfter = TierCelebration.isPending(currentTier, snapshot.getCelebratedTier());
         return !pendingBefore && pendingAfter ? Optional.of(currentTier) : Optional.empty();

@@ -43,7 +43,7 @@ public class RatingSnapshotOverwriter {
         try {
             AchievementSnapshotJpaEntity snapshot = snapshotRepository.ensureAndLock(userId);
             RatingSnapshotState current = stateReader.read(userId);
-            tierCelebrationReconciler.reconcile(snapshot, snapshot.getRatingScore(), current.ratingScore());
+            tierCelebrationReconciler.applyRatingChange(snapshot, snapshot.getRatingScore(), current.ratingScore());
             snapshot.overwrite(current.ratingScore(), current.leaderboardRank(), current.pbScoreValue());
         } finally {
             sample.stop(metrics.evaluationTimer(EvaluationPath.RATING_SILENT));
