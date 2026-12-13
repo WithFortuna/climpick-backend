@@ -24,7 +24,7 @@ import lombok.RequiredArgsConstructor;
  * FCM 을 쏘지 않게 하며, 관리자 정정으로 오른 사용자는 다음 앱 진입 조회에서 연출을 본다.
  *
  * <p>실패는 여기서 흡수하지 않는다. 트랜잭션 안에서 잡으면 rollback-only 표시나 커밋 시점 timeout 이 프록시 밖으로
- * 새어 나오므로, 트랜잭션이 없는 호출자({@code RatingRefreshService})가 감싸서 흡수한다.
+ * 새어 나오므로, 트랜잭션이 없는 호출자({@link RatingSnapshotSynchronizer})가 감싸서 흡수한다.
  */
 @Service
 @RequiredArgsConstructor

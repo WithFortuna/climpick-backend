@@ -36,7 +36,8 @@ public class RankAchievementAsyncConfig {
         executor.setThreadNamePrefix("rank-achievement-");
         executor.setRejectedExecutionHandler((r, exec) -> {
             rejected.increment();
-            // AbortPolicy 의미(거부 시 예외)를 유지한다 — 예외가 publication 을 미완료로 남겨 재발행 대상이 된다.
+            // AbortPolicy 의미(거부 시 예외)를 유지한다 — 세그먼트 경로는 예외가 publication 을 미완료로 남겨 재발행
+            // 대상이 된다. publication 이 없는 레이팅 평가 경로는 발행자가 이 예외를 흡수하고 평가를 버린다.
             new ThreadPoolExecutor.AbortPolicy().rejectedExecution(r, exec);
         });
         executor.initialize();

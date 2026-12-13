@@ -32,7 +32,7 @@ class SegmentAchievementMinPopulationIntegrationTest extends RankSeedSupport {
 
     @AfterEach
     void cleanUpAchievements() {
-        AsyncSideEffectSupport.cleanupAchievementSideEffects(jdbcTemplate, seededUserIds);
+        AsyncSideEffectSupport.cleanupAchievementSideEffects(jdbcTemplate, rankAchievementExecutor, seededUserIds);
         if (gym != null) {
             jdbcTemplate.update("DELETE FROM rank_segment_standings WHERE gym_id = ?", gym);
             jdbcTemplate.update("DELETE FROM rank_segment_scope_locks WHERE gym_id = ?", gym);

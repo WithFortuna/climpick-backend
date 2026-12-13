@@ -15,7 +15,6 @@ import org.springframework.jdbc.core.ConnectionCallback;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.support.TransactionTemplate;
 
-import com.limbing.limbing.rank.internal.rating.service.RatingRefreshMode;
 import com.limbing.limbing.rank.internal.rating.service.RatingRefreshService;
 import com.limbing.limbing.rank.internal.rating.service.RatingVersionService;
 import com.limbing.limbing.support.IntegrationTestSupport;
@@ -91,7 +90,7 @@ class RatingEndToEndIntegrationTest extends IntegrationTestSupport {
     void shouldStoreRating_whenCompletedWithVideoExists() {
         saveRecord(WITH_VIDEO_RECORD_ID, PROBLEM_ID, "SUCCESS", "https://cdn/v1.mp4", LocalDate.now().minusDays(1));
 
-        ratingRefreshService.refresh(USER_ID, RatingRefreshMode.SILENT);
+        ratingRefreshService.refresh(USER_ID);
 
         // (715 + 2000×(1−0.99¹)) ÷ 20 = 735 ÷ 20 = 36.75 → 36.8
         assertThat(ratingScore()).isEqualByComparingTo("36.8");
@@ -108,7 +107,7 @@ class RatingEndToEndIntegrationTest extends IntegrationTestSupport {
         saveRecord(OUT_OF_WINDOW_RECORD_ID, SECOND_PROBLEM_ID, "SUCCESS", "https://cdn/v3.mp4",
                 LocalDate.now().minusMonths(7));
 
-        ratingRefreshService.refresh(USER_ID, RatingRefreshMode.SILENT);
+        ratingRefreshService.refresh(USER_ID);
 
         // 넷 중 영상 있는 최근 완등 하나만 남는다.
         assertThat(ratingSampleCount()).isEqualTo(1);
@@ -120,7 +119,7 @@ class RatingEndToEndIntegrationTest extends IntegrationTestSupport {
     void shouldLeaveRatingEmpty_whenNoQualifyingRecord() {
         saveRecord(NO_VIDEO_RECORD_ID, PROBLEM_ID, "SUCCESS", null, LocalDate.now().minusDays(1));
 
-        ratingRefreshService.refresh(USER_ID, RatingRefreshMode.SILENT);
+        ratingRefreshService.refresh(USER_ID);
 
         assertThat(ratingScore()).isNull();
         assertThat(ratingSampleCount()).isZero();
@@ -130,12 +129,12 @@ class RatingEndToEndIntegrationTest extends IntegrationTestSupport {
     @DisplayName("기록이 더 쌓이면 재계산이 새 기록까지 반영한다")
     void shouldReflectNewRecord_whenPopulationGrows() {
         saveRecord(WITH_VIDEO_RECORD_ID, PROBLEM_ID, "SUCCESS", "https://cdn/v1.mp4", LocalDate.now().minusDays(1));
-        ratingRefreshService.refresh(USER_ID, RatingRefreshMode.SILENT);
+        ratingRefreshService.refresh(USER_ID);
         assertThat(ratingSampleCount()).isEqualTo(1);
 
         saveRecord(NO_VIDEO_RECORD_ID, SECOND_PROBLEM_ID, "SUCCESS", "https://cdn/v2.mp4",
                 LocalDate.now().minusDays(1));
-        ratingRefreshService.refresh(USER_ID, RatingRefreshMode.SILENT);
+        ratingRefreshService.refresh(USER_ID);
 
         // (715×2 + 2000×(1−0.99²)) ÷ 20 = (1430 + 39.8) ÷ 20 = 73.49 → 73.5
         assertThat(ratingSampleCount()).isEqualTo(2);
@@ -163,7 +162,7 @@ class RatingEndToEndIntegrationTest extends IntegrationTestSupport {
         // 그 전제가 깨졌을 때 조용히 no-op 인지(예외로 터지지 않는지) 확인한다.
         insertRecord(WITH_VIDEO_RECORD_ID, PROBLEM_ID, "SUCCESS", "https://cdn/v1.mp4", LocalDate.now().minusDays(1));
 
-        ratingRefreshService.refresh(USER_ID, RatingRefreshMode.SILENT);
+        ratingRefreshService.refresh(USER_ID);
 
         assertThat(ratingRowCount()).isZero();
     }

@@ -1,14 +1,17 @@
 package com.limbing.limbing.rank.internal.rating.scheduler;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
 import com.limbing.limbing.common.monitoring.BatchRunGauges;
+import com.limbing.limbing.rank.internal.achievement.monitoring.RankAchievementMetrics;
+import com.limbing.limbing.rank.internal.achievement.monitoring.RankAchievementMetrics.AppliedMode;
+import com.limbing.limbing.rank.internal.achievement.service.RatingSnapshotSynchronizer;
 import com.limbing.limbing.rank.internal.rating.domain.RatingFormula;
-import com.limbing.limbing.rank.internal.rating.service.RatingRefreshMode;
 import com.limbing.limbing.rank.internal.rating.service.RatingRefreshService;
 import com.limbing.limbing.rank.internal.rating.repository.RatingQueryRepository;
 
@@ -56,6 +59,8 @@ public class RatingStaleRefreshScheduler {
 
     private final RatingQueryRepository ratingQueryRepository;
     private final RatingRefreshService ratingRefreshService;
+    private final RatingSnapshotSynchronizer ratingSnapshotSynchronizer;
+    private final RankAchievementMetrics rankAchievementMetrics;
 
     // 배치 건강 상태 게이지. targets 는 시간 경과에 따른 정상 변동량이라 correctness 지표가 아니며 참고용이다.
     // failed(재계산 실패)와 last-success 경과시간이 실제 알림 대상이다.
@@ -63,9 +68,13 @@ public class RatingStaleRefreshScheduler {
 
     public RatingStaleRefreshScheduler(RatingQueryRepository ratingQueryRepository,
                                        RatingRefreshService ratingRefreshService,
+                                       RatingSnapshotSynchronizer ratingSnapshotSynchronizer,
+                                       RankAchievementMetrics rankAchievementMetrics,
                                        MeterRegistry meterRegistry) {
         this.ratingQueryRepository = ratingQueryRepository;
         this.ratingRefreshService = ratingRefreshService;
+        this.ratingSnapshotSynchronizer = ratingSnapshotSynchronizer;
+        this.rankAchievementMetrics = rankAchievementMetrics;
         this.gauges = BatchRunGauges.builder(meterRegistry, "rating.stale.refresh")
                 .count("targets").count("failed")
                 .build();
@@ -82,16 +91,23 @@ public class RatingStaleRefreshScheduler {
                 windowEdge.minusDays(LOOKBACK_DAYS), windowEdge);
 
         int failed = 0;
+        List<Long> applied = new ArrayList<>();
         for (Long userId : userIds) {
             try {
-                // 창이 밀려 생긴 변화는 사용자 행동이 아니라 알리지 않는다(RANK-008 AC9).
-                ratingRefreshService.refresh(userId, RatingRefreshMode.SILENT);
+                if (ratingRefreshService.refresh(userId)) {
+                    applied.add(userId);
+                    rankAchievementMetrics.recordApplied(AppliedMode.SILENT);
+                }
             } catch (RuntimeException e) {
                 // 한 사용자의 실패가 나머지를 막지 않게 한다. 다음 실행이 같은 구간을 다시 훑는다.
                 failed++;
                 log.error("[user-rating] stale refresh failed: userId={}", userId, e);
             }
         }
+        // 창이 밀려 생긴 변화는 사용자 행동이 아니라 알리지 않고 성취 스냅샷만 맞춘다(RANK-008 AC9). 순위는 모두가
+        // 반영된 뒤에 정해지므로 루프가 끝난 뒤 한 번에 맞춘다. 대상이 아닌 사용자의 순위도 밀리지만 그건 맞추지 않는다 —
+        // 그들의 다음 행동 평가가 그 몫까지 알릴 수 있고, 그건 감수한다.
+        ratingSnapshotSynchronizer.syncAll(applied);
 
         run.count("targets", userIds.size()).count("failed", failed).complete();
         log.info("[user-rating] stale refresh done: windowEdge={}, targets={}, failed={}",

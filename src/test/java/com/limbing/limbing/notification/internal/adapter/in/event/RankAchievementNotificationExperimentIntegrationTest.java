@@ -16,12 +16,14 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.Executor;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.TestPropertySource;
@@ -32,6 +34,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 import com.limbing.limbing.notification.internal.application.port.out.SendPushPort;
 import com.limbing.limbing.rank.RankAchievement;
 import com.limbing.limbing.rank.RankAchievementsUnlockedEvent;
+import com.limbing.limbing.rank.internal.config.RankAchievementAsyncConfig;
 import com.limbing.limbing.support.AsyncSideEffectSupport;
 import com.limbing.limbing.support.IntegrationTestSupport;
 
@@ -71,6 +74,9 @@ class RankAchievementNotificationExperimentIntegrationTest extends IntegrationTe
     private PlatformTransactionManager transactionManager;
     @Autowired
     private JdbcTemplate jdbcTemplate;
+    @Autowired
+    @Qualifier(RankAchievementAsyncConfig.RANK_ACHIEVEMENT_EXECUTOR)
+    private Executor rankAchievementExecutor;
 
     @BeforeEach
     void setUp() {
@@ -84,7 +90,7 @@ class RankAchievementNotificationExperimentIntegrationTest extends IntegrationTe
 
     @AfterEach
     void tearDown() {
-        AsyncSideEffectSupport.cleanupAchievementSideEffects(jdbcTemplate, List.of(USER_ID));
+        AsyncSideEffectSupport.cleanupAchievementSideEffects(jdbcTemplate, rankAchievementExecutor, List.of(USER_ID));
         deleteFixtures();
     }
 

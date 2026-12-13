@@ -7,7 +7,6 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import com.limbing.limbing.rank.internal.achievement.monitoring.RankAchievementMetrics.EvaluationPath;
-import com.limbing.limbing.rank.internal.rating.service.RatingRefreshMode;
 import com.limbing.limbing.support.IntegrationTestSupport;
 
 import io.micrometer.core.instrument.MeterRegistry;
@@ -31,8 +30,9 @@ class RankAchievementMetricsIntegrationTest extends IntegrationTestSupport {
         assertThat(meterRegistry.find("rank.achievement.executor.queue.size").gauge()).isNotNull();
         assertThat(meterRegistry.find("rank.achievement.rejected").counter()).isNotNull();
         assertThat(meterRegistry.find("rank.achievement.silent.failed").counter()).isNotNull();
-        for (RatingRefreshMode mode : RatingRefreshMode.values()) {
-            assertThat(meterRegistry.find("rank.achievement.applied").tag("mode", mode.name()).counter())
+        // 태그 값은 대시보드·경보가 문자열로 찾으므로 enum 이 아니라 문자열로 고정한다.
+        for (String mode : new String[] {"NOTIFY", "SILENT"}) {
+            assertThat(meterRegistry.find("rank.achievement.applied").tag("mode", mode).counter())
                     .as("applied mode=%s", mode).isNotNull();
         }
         for (String kind : new String[] {"TIER_PROMOTED", "LEADERBOARD_BAND_ENTERED", "SEGMENT_TOP3_ENTERED",

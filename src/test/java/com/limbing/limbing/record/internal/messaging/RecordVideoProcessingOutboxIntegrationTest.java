@@ -10,6 +10,7 @@ import java.time.Duration;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.Executor;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
@@ -24,10 +25,12 @@ import org.springframework.amqp.core.MessageProperties;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.amqp.rabbit.listener.RabbitListenerEndpointRegistry;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.jdbc.core.ConnectionCallback;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.support.TransactionTemplate;
 
+import com.limbing.limbing.rank.internal.config.RankAchievementAsyncConfig;
 import com.limbing.limbing.record.internal.domain.ClimbResult;
 import com.limbing.limbing.record.internal.domain.Record;
 import com.limbing.limbing.record.internal.domain.RecordClassification;
@@ -94,6 +97,9 @@ class RecordVideoProcessingOutboxIntegrationTest extends IntegrationTestSupport 
 
     @Autowired
     private JdbcTemplate jdbcTemplate;
+    @Autowired
+    @Qualifier(RankAchievementAsyncConfig.RANK_ACHIEVEMENT_EXECUTOR)
+    private Executor rankAchievementExecutor;
 
     @Autowired
     private S3FileStorage s3FileStorage;
@@ -134,7 +140,7 @@ class RecordVideoProcessingOutboxIntegrationTest extends IntegrationTestSupport 
         jdbcTemplate.update("DELETE FROM problems WHERE problem_id = ?", PROBLEM_ID);
         jdbcTemplate.update("DELETE FROM gym_hold_colors WHERE gym_hold_color_id = ?", HOLD_COLOR_ID);
         jdbcTemplate.update("DELETE FROM climbing_gyms WHERE gym_id = ?", GYM_ID);
-        AsyncSideEffectSupport.cleanupAchievementSideEffects(jdbcTemplate, List.of(USER_ID));
+        AsyncSideEffectSupport.cleanupAchievementSideEffects(jdbcTemplate, rankAchievementExecutor, List.of(USER_ID));
         // 완료 반영(COMPLETED)은 통계를 갱신해 users 를 FK 로 참조하는 user_stats 행을 남긴다.
         jdbcTemplate.update("DELETE FROM user_stats WHERE user_id = ?", USER_ID);
         jdbcTemplate.update("DELETE FROM users WHERE user_id = ? AND nickname = 'outbox-it'", USER_ID);

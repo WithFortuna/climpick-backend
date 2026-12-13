@@ -15,15 +15,18 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.Executor;
 
 import org.junit.jupiter.api.AfterEach;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.support.GeneratedKeyHolder;
 import org.springframework.jdbc.support.KeyHolder;
 import org.springframework.test.web.servlet.MockMvc;
 
+import com.limbing.limbing.rank.internal.config.RankAchievementAsyncConfig;
 import com.limbing.limbing.support.IntegrationTestSupport;
 import com.nimbusds.jose.JWSAlgorithm;
 import com.nimbusds.jose.JWSHeader;
@@ -53,6 +56,10 @@ public abstract class RankSeedSupport extends IntegrationTestSupport {
 
     @Autowired
     protected JdbcTemplate jdbcTemplate;
+
+    @Autowired
+    @Qualifier(RankAchievementAsyncConfig.RANK_ACHIEVEMENT_EXECUTOR)
+    protected Executor rankAchievementExecutor;
 
     @Value("${auth.jwt.issuer}")
     private String issuer;

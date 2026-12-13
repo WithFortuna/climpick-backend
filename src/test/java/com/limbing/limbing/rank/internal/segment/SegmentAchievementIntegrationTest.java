@@ -78,7 +78,7 @@ class SegmentAchievementIntegrationTest extends RankSeedSupport {
 
     @AfterEach
     void cleanUpAchievements() {
-        AsyncSideEffectSupport.cleanupAchievementSideEffects(jdbcTemplate, seededUserIds);
+        AsyncSideEffectSupport.cleanupAchievementSideEffects(jdbcTemplate, rankAchievementExecutor, seededUserIds);
         seededGymIds.forEach(gymId -> {
             jdbcTemplate.update("DELETE FROM rank_segment_standings WHERE gym_id = ?", gymId);
             jdbcTemplate.update("DELETE FROM rank_segment_scope_locks WHERE gym_id = ?", gymId);

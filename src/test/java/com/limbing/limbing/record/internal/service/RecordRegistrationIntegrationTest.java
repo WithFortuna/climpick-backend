@@ -6,15 +6,18 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.BDDMockito.given;
 
 import java.time.LocalDate;
+import java.util.concurrent.Executor;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
+import com.limbing.limbing.rank.internal.config.RankAchievementAsyncConfig;
 import com.limbing.limbing.record.internal.domain.ClimbResult;
 import com.limbing.limbing.record.internal.domain.Record;
 import com.limbing.limbing.record.internal.domain.RecordStatus;
@@ -41,6 +44,9 @@ class RecordRegistrationIntegrationTest extends IntegrationTestSupport {
     private RecordRepository recordRepository;
     @Autowired
     private JdbcTemplate jdbcTemplate;
+    @Autowired
+    @Qualifier(RankAchievementAsyncConfig.RANK_ACHIEVEMENT_EXECUTOR)
+    private Executor rankAchievementExecutor;
     @MockitoBean
     private PresignedUrlGenerator presignedUrlGenerator;
 
@@ -79,7 +85,7 @@ class RecordRegistrationIntegrationTest extends IntegrationTestSupport {
         // 레이팅 version 증가(USER-003 ⑱ⓐ)가 user_stats 행을 만들어 두므로 users 보다 먼저 지운다.
         jdbcTemplate.update("DELETE FROM user_stats WHERE user_id IN "
                 + "(SELECT user_id FROM users WHERE nickname LIKE 'reg-it-%')");
-        AsyncSideEffectSupport.cleanupAchievementSideEffects(jdbcTemplate,
+        AsyncSideEffectSupport.cleanupAchievementSideEffects(jdbcTemplate, rankAchievementExecutor,
                 jdbcTemplate.queryForList("SELECT user_id FROM users WHERE nickname LIKE 'reg-it-%'", Long.class));
         jdbcTemplate.update("DELETE FROM users WHERE nickname LIKE 'reg-it-%'");
     }

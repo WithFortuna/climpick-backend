@@ -2,12 +2,7 @@ package com.limbing.limbing.rank.internal.rating.service;
 
 import org.springframework.stereotype.Service;
 
-import com.limbing.limbing.rank.internal.achievement.event.RatingAppliedEventPublisher;
-import com.limbing.limbing.rank.internal.achievement.monitoring.RankAchievementMetrics;
-import com.limbing.limbing.rank.internal.achievement.service.RatingSnapshotOverwriter;
-
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 
 /**
  * [INTERNAL] 레이팅을 다시 계산해 반영한다. 이벤트 경로·stale 갱신 배치·전체 재계산의 공통 진입점.
@@ -19,10 +14,9 @@ import lombok.extern.slf4j.Slf4j;
  *
  * <p>계산 도중 기록이 저장되면 최종 반영이 0 건이 되고, 그 저장이 띄운 재계산이 대신 반영한다.
  *
- * <p>반영되면 {@link RatingRefreshMode} 에 따라 랭크 성취 스냅샷을 맞춘다(RANK-008). 버려진 계산은 성취를 건드리지
- * 않는다 — 대신 반영하는 재계산이 같은 일을 한다.
+ * <p>랭크 성취(RANK-008)는 모른다 — 반영 여부만 돌려주고, 성취를 평가할지 스냅샷만 맞출지는 재계산을 띄운 호출자가
+ * 정한다. 사용자 행동 경로는 평가 이벤트를 내고, 배치·관리자 경로는 스냅샷을 알림 없이 맞춘다.
  */
-@Slf4j
 @Service
 @RequiredArgsConstructor
 public class RatingRefreshService {
@@ -30,9 +24,6 @@ public class RatingRefreshService {
     private final RatingCalculator ratingCalculator;
     private final RatingVersionService ratingVersionService;
     private final RatingApplier ratingApplier;
-    private final RatingAppliedEventPublisher ratingAppliedEventPublisher;
-    private final RatingSnapshotOverwriter ratingSnapshotOverwriter;
-    private final RankAchievementMetrics rankAchievementMetrics;
 
     /**
      * <b>여기에 트랜잭션을 걸지 않는다.</b> 두 조회는 각자의 짧은 읽기 트랜잭션에서, 반영은
@@ -45,32 +36,11 @@ public class RatingRefreshService {
      * <p>호출 스레드에서 저장까지 끝나고 실패는 호출자에게 전파된다. 이벤트 경로는 재계산 풀의 스레드가,
      * 배치는 스케줄러 스레드가 사용자를 하나씩 처리한다.
      *
-     * <p>성취 평가는 반영 트랜잭션에 넣지 않는다. NOTIFY 는 발행 전용 독립 트랜잭션으로 평가 이벤트만 남기고,
-     * SILENT 는 알림 없이 스냅샷만 덮어쓴다.
+     * @return 반영했으면 true. 더 새로운 version 에 밀려 버려졌으면 false 다 — 그 version 의 재계산이 대신 반영한다
      */
-    public void refresh(Long userId, RatingRefreshMode mode) {
+    public boolean refresh(Long userId) {
         long version = ratingVersionService.currentVersion(userId);
         UserRating rating = ratingCalculator.calculate(userId);
-        if (!ratingApplier.apply(userId, rating, version)) {
-            return;
-        }
-        rankAchievementMetrics.recordApplied(mode);
-        switch (mode) {
-            case NOTIFY -> ratingAppliedEventPublisher.publish(userId);
-            case SILENT -> overwriteSnapshotQuietly(userId);
-        }
-    }
-
-    /**
-     * 덮어쓰기 실패가 레이팅 재계산 실패로 번지지 않게 흡수한다 — 레이팅은 이미 반영됐고, 어긋난 스냅샷은 다음 알리는
-     * 평가가 현재값으로 덮어써 교정한다. 트랜잭션 프록시 밖에서 잡아야 커밋 시점 timeout·rollback-only 까지 잡힌다.
-     */
-    private void overwriteSnapshotQuietly(Long userId) {
-        try {
-            ratingSnapshotOverwriter.overwrite(userId);
-        } catch (RuntimeException e) {
-            rankAchievementMetrics.recordSilentFailure();
-            log.warn("[rank-achievement] silent snapshot overwrite failed: userId={}", userId, e);
-        }
+        return ratingApplier.apply(userId, rating, version);
     }
 }

@@ -1,11 +1,14 @@
 package com.limbing.limbing.rank.internal.rating.event;
 
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.event.TransactionalEventListener;
 
+import com.limbing.limbing.rank.internal.achievement.event.RatingAppliedEvent;
+import com.limbing.limbing.rank.internal.achievement.monitoring.RankAchievementMetrics;
+import com.limbing.limbing.rank.internal.achievement.monitoring.RankAchievementMetrics.AppliedMode;
 import com.limbing.limbing.rank.internal.config.RatingAsyncConfig;
-import com.limbing.limbing.rank.internal.rating.service.RatingRefreshMode;
 import com.limbing.limbing.rank.internal.rating.service.RatingRefreshService;
 import com.limbing.limbing.record.RatingPopulationChangedEvent;
 
@@ -24,7 +27,7 @@ import lombok.extern.slf4j.Slf4j;
  * <p>비동기라 실패해도 호출자에게 전파되지 않는다. Modulith {@code event_publication} 에 미완료로
  * 남고, 남는 어긋남은 stale 갱신 배치가 흡수한다.
  *
- * <p>사용자 행동(기록 등록·수정·삭제)이 낸 이벤트라 반영되면 랭크 성취를 평가해 알린다(RANK-008, NOTIFY).
+ * <p>사용자 행동(기록 등록·수정·삭제)이 낸 이벤트라 반영되면 랭크 성취 평가 이벤트를 낸다(RANK-008, NOTIFY).
  */
 @Slf4j
 @Component
@@ -32,16 +35,36 @@ import lombok.extern.slf4j.Slf4j;
 class RatingPopulationChangedListener {
 
     private final RatingRefreshService ratingRefreshService;
+    private final ApplicationEventPublisher eventPublisher;
+    private final RankAchievementMetrics rankAchievementMetrics;
 
     @Async(RatingAsyncConfig.RATING_EXECUTOR)
     @TransactionalEventListener
     public void handle(RatingPopulationChangedEvent event) {
+        boolean applied;
         try {
-            ratingRefreshService.refresh(event.userId(), RatingRefreshMode.NOTIFY);
+            applied = ratingRefreshService.refresh(event.userId());
         } catch (RuntimeException e) {
             // 비동기라 호출자에게 전파되지 않는다. 조용히 사라지지 않도록 남긴다.
             log.error("[user-rating] failed to recalculate: userId={}", event.userId(), e);
             throw e;
+        }
+        if (applied) {
+            rankAchievementMetrics.recordApplied(AppliedMode.NOTIFY);
+            publishAchievementEvaluation(event.userId());
+        }
+    }
+
+    /**
+     * 성취 평가는 best-effort 라 발행 실패가 레이팅 재계산 실패로 번지지 않게 흡수한다. 레이팅은 이미 반영됐다 —
+     * 다시 던지면 publication 이 재발행돼 재계산만 헛돈다. 평가 풀이 가득 차 거부되는 경우가 여기로 온다(거부 수는
+     * 풀이 {@code rank.achievement.rejected} 로 센다). 놓친 평가는 다음 평가가 같은 전이를 보고 늦게라도 알린다.
+     */
+    private void publishAchievementEvaluation(Long userId) {
+        try {
+            eventPublisher.publishEvent(new RatingAppliedEvent(userId));
+        } catch (RuntimeException e) {
+            log.warn("[rank-achievement] rating achievement evaluation dropped: userId={}", userId, e);
         }
     }
 }

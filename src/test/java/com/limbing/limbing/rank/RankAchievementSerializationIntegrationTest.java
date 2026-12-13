@@ -16,7 +16,6 @@ import com.limbing.limbing.rank.RankAchievement.LeaderboardBandEntered;
 import com.limbing.limbing.rank.RankAchievement.PersonalBestUpdated;
 import com.limbing.limbing.rank.RankAchievement.SegmentTop3Entered;
 import com.limbing.limbing.rank.RankAchievement.TierPromoted;
-import com.limbing.limbing.rank.internal.achievement.event.RatingAppliedEvent;
 import com.limbing.limbing.record.RecordPublishedEvent;
 import com.limbing.limbing.support.IntegrationTestSupport;
 
@@ -76,20 +75,6 @@ class RankAchievementSerializationIntegrationTest extends IntegrationTestSupport
         // then
         assertThat(legacy).doesNotContain("difficultyNamingType", "difficultyName");
         assertThat(restored).isEqualTo(current);
-    }
-
-    @Test
-    @DisplayName("레이팅 반영 이벤트가 왕복한다")
-    void shouldRoundTrip_whenRatingAppliedEventSerialized() {
-        // given
-        RatingAppliedEvent event = new RatingAppliedEvent(42L);
-
-        // when
-        RatingAppliedEvent restored =
-                eventSerializer.deserialize(eventSerializer.serialize(event), RatingAppliedEvent.class);
-
-        // then
-        assertThat(restored).isEqualTo(event);
     }
 
     @Test

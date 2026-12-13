@@ -7,6 +7,7 @@ import java.time.Duration;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.Executor;
 import java.util.concurrent.TimeUnit;
 
 import org.junit.jupiter.api.AfterEach;
@@ -14,15 +15,15 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.support.TransactionTemplate;
 
 import com.limbing.limbing.rank.internal.achievement.service.RatingAchievementEvaluator;
 import com.limbing.limbing.rank.internal.achievement.service.RatingSnapshotOverwriter;
-import com.limbing.limbing.rank.internal.rating.service.RatingRefreshMode;
-import com.limbing.limbing.rank.internal.rating.service.RatingRefreshService;
-import com.limbing.limbing.rank.internal.rating.service.RatingVersionService;
+import com.limbing.limbing.rank.internal.achievement.service.RatingSnapshotSynchronizer;
+import com.limbing.limbing.rank.internal.config.RankAchievementAsyncConfig;
 import com.limbing.limbing.support.AsyncSideEffectSupport;
 import com.limbing.limbing.support.IntegrationTestSupport;
 
@@ -32,8 +33,8 @@ import io.micrometer.core.instrument.MeterRegistry;
  * 다른 트랜잭션이 성취 스냅샷 행을 잠그고 있으면 평가·덮어쓰기가 lock wait(InnoDB 기본 50초)까지 커넥션을 쥐지 않고
  * 트랜잭션 timeout 안에 실패하는지 본다 (RANK-008, 커넥션 풀 고갈 방지).
  *
- * <p>timeout 이 native query 와 JPQL 잠금 조회 양쪽에 걸리는지를 고정한다. 알리지 않는 경로는 그 실패를 흡수해
- * 레이팅 재계산을 실패시키지 않아야 한다.
+ * <p>timeout 이 native query 와 JPQL 잠금 조회 양쪽에 걸리는지를 고정한다. 알리지 않는 동기화는 그 실패를 흡수해
+ * 호출자(배치·관리자 정정 재계산)를 실패시키지 않아야 한다.
  */
 @DisplayName("성취 평가 트랜잭션 timeout 통합 테스트")
 class EvaluationTimeoutIntegrationTest extends IntegrationTestSupport {
@@ -49,13 +50,14 @@ class EvaluationTimeoutIntegrationTest extends IntegrationTestSupport {
     @Autowired
     private RatingSnapshotOverwriter ratingSnapshotOverwriter;
     @Autowired
-    private RatingRefreshService ratingRefreshService;
-    @Autowired
-    private RatingVersionService ratingVersionService;
+    private RatingSnapshotSynchronizer ratingSnapshotSynchronizer;
     @Autowired
     private TransactionTemplate transactionTemplate;
     @Autowired
     private JdbcTemplate jdbcTemplate;
+    @Autowired
+    @Qualifier(RankAchievementAsyncConfig.RANK_ACHIEVEMENT_EXECUTOR)
+    private Executor rankAchievementExecutor;
     @Autowired
     private MeterRegistry meterRegistry;
 
@@ -108,15 +110,14 @@ class EvaluationTimeoutIntegrationTest extends IntegrationTestSupport {
     }
 
     @Test
-    @DisplayName("알리지 않는 재계산은 덮어쓰기 timeout 을 흡수하고 실패 카운터만 올린다")
-    void shouldAbsorbOverwriteTimeout_whenSilentRefresh() {
-        // given: 반영이 성공하도록 레이팅 행과 version 을 만든다
-        transactionTemplate.executeWithoutResult(status -> ratingVersionService.bump(USER_ID));
+    @DisplayName("알리지 않는 동기화는 덮어쓰기 timeout 을 흡수하고 실패 카운터만 올린다")
+    void shouldAbsorbOverwriteTimeout_whenSilentSync() {
+        // given
         double failedBefore = silentFailures();
 
         // when
         long startedAt = System.nanoTime();
-        ratingRefreshService.refresh(USER_ID, RatingRefreshMode.SILENT);
+        ratingSnapshotSynchronizer.syncAll(List.of(USER_ID));
 
         // then
         assertThat(elapsedSince(startedAt)).isLessThan(limit());
@@ -144,7 +145,7 @@ class EvaluationTimeoutIntegrationTest extends IntegrationTestSupport {
     }
 
     private void cleanUp() {
-        AsyncSideEffectSupport.cleanupAchievementSideEffects(jdbcTemplate, List.of(USER_ID));
+        AsyncSideEffectSupport.cleanupAchievementSideEffects(jdbcTemplate, rankAchievementExecutor, List.of(USER_ID));
         jdbcTemplate.update("DELETE FROM rank_user_ratings WHERE user_id = ?", USER_ID);
         jdbcTemplate.update("DELETE FROM users WHERE user_id = ?", USER_ID);
     }

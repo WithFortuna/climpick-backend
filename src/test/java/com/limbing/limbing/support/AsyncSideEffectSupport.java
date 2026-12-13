@@ -4,6 +4,12 @@ import java.time.Duration;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.Executor;
+import java.util.concurrent.RejectedExecutionException;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -16,6 +22,9 @@ import org.springframework.jdbc.core.JdbcTemplate;
  * 붙잡으므로, 사용자를 지우기 전에 그 연쇄가 끝나길 기다렸다가 알림을 먼저 지워야 한다. 성취 스냅샷·세그먼트 플래그는
  * FK 가 없지만, 고정 사용자 id 를 다시 쓰는 테스트에서 남은 행이 다음 테스트의 전이 판정을 바꾼다. 실험 노출도
  * FK 는 없지만 남겨 두면 같은 발생 키를 다시 쓰는 테스트의 노출이 dedup 에 걸려 기록되지 않는다.
+ *
+ * <p>레이팅 반영 뒤의 성취 평가는 publication 을 남기지 않는다(best-effort). 그래서 publication 만 보면 레이팅
+ * 리스너가 끝난 순간 연쇄가 끝난 것처럼 보이므로, 성취 평가 풀이 빌 때까지도 기다린다.
  */
 public final class AsyncSideEffectSupport {
 
@@ -38,8 +47,18 @@ public final class AsyncSideEffectSupport {
     private AsyncSideEffectSupport() {
     }
 
-    /** 사용자들의 비동기 성취 연쇄가 끝나길 기다린 뒤 알림·실험 노출·성취 스냅샷·세그먼트 플래그를 지운다. users 삭제 직전에 부른다. */
-    public static void cleanupAchievementSideEffects(JdbcTemplate jdbcTemplate, Collection<Long> userIds) {
+    /**
+     * 사용자들의 비동기 성취 연쇄가 끝나길 기다린 뒤 알림·실험 노출·성취 스냅샷·세그먼트 플래그를 지운다. users 삭제 직전에 부른다.
+     *
+     * <p>순서: 레이팅 리스너는 평가를 성취 평가 풀에 넣은 뒤 자기 publication 을 완료한다 → publication 이 비면 평가는
+     * 이미 풀에 있다 → 그 평가가 끝나길 기다린다 → 평가가 커밋한 성취 이벤트의 알림 연쇄를 다시 publication 으로 기다린다.
+     *
+     * @param achievementExecutor {@code RankAchievementAsyncConfig.RANK_ACHIEVEMENT_EXECUTOR} 빈
+     */
+    public static void cleanupAchievementSideEffects(JdbcTemplate jdbcTemplate, Executor achievementExecutor,
+            Collection<Long> userIds) {
+        awaitEventPublicationsSettled(jdbcTemplate, userIds, DEFAULT_SETTLE_TIMEOUT);
+        awaitExecutorIdle(achievementExecutor, DEFAULT_SETTLE_TIMEOUT);
         awaitEventPublicationsSettled(jdbcTemplate, userIds, DEFAULT_SETTLE_TIMEOUT);
         for (Long userId : userIds) {
             jdbcTemplate.update("DELETE FROM notifications WHERE recipient_user_id = ?", userId);
@@ -73,6 +92,22 @@ public final class AsyncSideEffectSupport {
         }
     }
 
+    /**
+     * 성취 평가 풀은 스레드 하나의 FIFO 라, 빈 태스크를 넣고 그게 끝나길 기다리면 앞서 넣은 태스크도 모두 끝난 것이다.
+     * 활성 수·큐 길이를 재는 방식은 워커가 큐에서 꺼낸 직후 잠깐 둘 다 0 이 되는 틈에 속는다. 공유 풀이라 다른
+     * 테스트의 태스크도 함께 기다릴 수 있다. 상한이 지나면 로그만 남기고 진행한다.
+     */
+    private static void awaitExecutorIdle(Executor executor, Duration timeout) {
+        try {
+            CompletableFuture.runAsync(() -> { }, executor).get(timeout.toMillis(), TimeUnit.MILLISECONDS);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new IllegalStateException("interrupted while waiting for async side effects", e);
+        } catch (ExecutionException | TimeoutException | RejectedExecutionException e) {
+            log.warn("[test-teardown] achievement executor did not drain within {}", timeout, e);
+        }
+    }
+
     private static List<Map<String, Object>> pendingOf(JdbcTemplate jdbcTemplate, Collection<Long> userIds) {
         return jdbcTemplate.queryForList(PENDING_OF_USER, userFieldPattern(userIds));
     }
@@ -88,7 +123,7 @@ public final class AsyncSideEffectSupport {
             Thread.sleep(POLL_INTERVAL_MILLIS);
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
-            throw new IllegalStateException("interrupted while waiting for event publications", e);
+            throw new IllegalStateException("interrupted while waiting for async side effects", e);
         }
     }
 }

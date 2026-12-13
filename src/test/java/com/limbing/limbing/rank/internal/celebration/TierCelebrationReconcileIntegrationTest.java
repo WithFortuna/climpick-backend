@@ -58,7 +58,7 @@ class TierCelebrationReconcileIntegrationTest extends RankSeedSupport {
 
     @AfterEach
     void cleanUpAchievementSideEffects() {
-        AsyncSideEffectSupport.cleanupAchievementSideEffects(jdbcTemplate, seeded);
+        AsyncSideEffectSupport.cleanupAchievementSideEffects(jdbcTemplate, rankAchievementExecutor, seeded);
     }
 
     @Test

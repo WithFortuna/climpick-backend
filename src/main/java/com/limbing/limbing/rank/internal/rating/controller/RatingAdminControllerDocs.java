@@ -27,8 +27,8 @@ interface RatingAdminControllerDocs {
     void recalculateAll();
 
     @Operation(summary = "이전 레이팅 이벤트 발행 기록 정리",
-            description = "레이팅 저장소 이전 전 패키지 이름으로 남은 미완료 이벤트 발행 기록을 지운다. 이 기록은 역직렬화되지 "
-                    + "않아 다른 모듈의 실패 이벤트 재발행까지 막는다. 이전 버전 인스턴스가 모두 내려간 직후, 전체 재계산보다 "
-                    + "먼저 실행한다.")
+            description = "이전 버전이 남긴 미완료 이벤트 발행 기록을 지운다: 레이팅 저장소 이전 전 패키지 이름의 레이팅 이벤트와, "
+                    + "성취 평가가 발행 보장을 쓰던 때의 평가 이벤트. 둘 다 재발행이 실패만 반복해 다른 모듈의 실패 이벤트 "
+                    + "재발행까지 막는다. 이전 버전 인스턴스가 모두 내려간 직후, 전체 재계산보다 먼저 실행한다.")
     LegacyPublicationDiscardResponse discardLegacyPublications();
 }
