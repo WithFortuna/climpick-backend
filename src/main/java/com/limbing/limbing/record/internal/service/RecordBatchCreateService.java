@@ -34,7 +34,6 @@ import com.limbing.limbing.record.internal.infra.VideoUploadTargetFactory.VideoU
 import com.limbing.limbing.record.internal.repository.RecordRepository;
 import com.limbing.limbing.record.internal.repository.WorkoutSessionRepository;
 import com.limbing.limbing.record.internal.statistics.cache.StatisticsCacheEvictor;
-import com.limbing.limbing.record.internal.service.ProblemAttemptCountSynchronizer.RecordSnapShot;
 import com.limbing.limbing.common.exception.mysql.MySQLConstraintViolations;
 
 import lombok.RequiredArgsConstructor;
@@ -60,7 +59,6 @@ public class RecordBatchCreateService {
     private final RecordRepository recordRepository;
     private final ResolveProblemApi resolveProblemApi;
     private final ProposeSchemeItemApi proposeSchemeItemApi;
-    private final ProblemAttemptCountSynchronizer problemAttemptCountSynchronizer;
     private final VideoUploadTargetFactory videoUploadTargetFactory;
     private final PresignedUrlGenerator presignedUrlGenerator;
     private final GymApi gymApi;
@@ -155,13 +153,13 @@ public class RecordBatchCreateService {
             workoutSessionId, item.clientRecordId(), item.displayOrder());
 
         if (!item.hasVideo()) {
-            Record record = saveRecord(Record.createWithoutVideo(userId, classification, placement,
+            Record record = recordRepository.save(Record.createWithoutVideo(userId, classification, placement,
                 item.climbResult(), climbDate, item.content(), item.attemptCount()));
             return new RecordItemResponse(item.clientRecordId(), record.getId(), record.getStatus(), null);
         }
 
         VideoUploadTarget uploadTarget = videoUploadTargetFactory.create(item.video().fileExtension());
-        Record record = saveRecord(Record.createPending(userId, classification, placement, item.climbResult(),
+        Record record = recordRepository.save(Record.createPending(userId, classification, placement, item.climbResult(),
             climbDate, item.content(), item.attemptCount(), uploadTarget.objectKey()));
 
         return new RecordItemResponse(
@@ -170,16 +168,6 @@ public class RecordBatchCreateService {
             record.getStatus(),
             presign(uploadTarget.objectKey(), uploadTarget.contentType())
         );
-    }
-
-    /**
-     * 시도 횟수는 기록이 확정될 때 더해진다. 영상 있는 기록은 후처리 완료 시점이고, 영상 없는 기록은
-     * 곧바로 확정되므로 여기서 바로 반영된다.
-     */
-    private Record saveRecord(Record record) {
-        Record saved = recordRepository.save(record);
-        problemAttemptCountSynchronizer.syncIfChanged(RecordSnapShot.NONE, saved);
-        return saved;
     }
 
 	/**

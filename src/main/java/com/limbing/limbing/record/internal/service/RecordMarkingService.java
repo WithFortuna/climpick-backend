@@ -8,7 +8,6 @@ import com.limbing.limbing.record.internal.domain.RecordStatus;
 import com.limbing.limbing.record.internal.exception.RecordBusinessException;
 import com.limbing.limbing.record.internal.exception.RecordErrorType;
 import com.limbing.limbing.record.internal.repository.RecordRepository;
-import com.limbing.limbing.record.internal.service.ProblemAttemptCountSynchronizer.RecordSnapShot;
 import com.limbing.limbing.record.internal.scheduler.RecordVideoDeletionScheduler;
 import com.limbing.limbing.record.internal.event.rating.RatingPopulationChangedPublisher;
 import com.limbing.limbing.record.internal.statistics.cache.StatisticsCacheEvictor;
@@ -27,7 +26,6 @@ public class RecordMarkingService {
 
     private final RecordRepository recordRepository;
     private final RecordPublicationEventPublisher recordPublicationEventPublisher;
-    private final ProblemAttemptCountSynchronizer problemAttemptCountSynchronizer;
     private final RecordVideoDeletionScheduler recordVideoDeletionScheduler;
     private final StatisticsCacheEvictor statisticsCacheEvictor;
     private final RatingPopulationChangedPublisher ratingPopulationChangedPublisher;
@@ -42,13 +40,11 @@ public class RecordMarkingService {
         Record record = recordRepository.findById(recordId)
                 .orElseThrow(() -> new RecordBusinessException(RecordErrorType.RECORD_NOT_FOUND));
         boolean publishedBefore = record.isPublished();
-        RecordSnapShot attemptsBefore = problemAttemptCountSynchronizer.snapshot(record);
 
         workoutSessionVersionGuard.joinVersionCheck(record);
         record.markCompleted(videoUrl, thumbnailUrl);
 
         recordPublicationEventPublisher.publishIfChanged(record, publishedBefore);
-        problemAttemptCountSynchronizer.syncIfChanged(attemptsBefore, record);
         statisticsCacheEvictor.evict(record.getUserId());
         // 레이팅 모집단('영상 있는 완등')에 들어오는 유일한 지점이다 — 등록·배치 등록은 PENDING 이거나
         ratingPopulationChangedPublisher.publish(record.getUserId());
@@ -58,9 +54,7 @@ public class RecordMarkingService {
     @Transactional
     public void markFailed(Long recordId) {
         recordRepository.findById(recordId).ifPresent(record -> {
-			RecordSnapShot attemptsBefore = problemAttemptCountSynchronizer.snapshot(record);
             record.markFailed();
-			problemAttemptCountSynchronizer.syncIfChanged(attemptsBefore, record);
             statisticsCacheEvictor.evict(record.getUserId());
             ratingPopulationChangedPublisher.publish(record.getUserId());
         });

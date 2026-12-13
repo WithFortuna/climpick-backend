@@ -42,7 +42,6 @@ public class RecordRegistrationService {
     private final RecordRepository recordRepository;
     private final PresignedUrlGenerator presignedUrlGenerator;
     private final ResolveProblemApi resolveProblemApi;
-    private final ProblemAttemptCountSynchronizer problemAttemptCountSynchronizer;
     private final VideoUploadTargetFactory videoUploadTargetFactory;
     private final RecordVideoDeletionScheduler recordVideoDeletionScheduler;
     private final RecordPublicationEventPublisher recordPublicationEventPublisher;

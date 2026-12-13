@@ -5,7 +5,6 @@
 |Bean references
 |* `c.l.l.c.storage.MediaUrlResolver` (in Common)
 * `c.l.l.u.UserApi` (in User)
-* `c.l.l.g.ProblemAttemptApi` (in Gym)
 * `c.l.l.g.ResolveProblemApi` (in Gym)
 * `c.l.l.g.ProposeSchemeItemApi` (in Gym)
 * `c.l.l.g.GymApi` (in Gym)
