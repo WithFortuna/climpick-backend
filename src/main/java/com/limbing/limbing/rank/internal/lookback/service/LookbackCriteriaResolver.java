@@ -9,6 +9,7 @@ import java.util.Locale;
 import java.util.Set;
 
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.limbing.limbing.common.exception.BusinessException;
 import com.limbing.limbing.crew.CrewApi;
@@ -36,6 +37,7 @@ class LookbackCriteriaResolver {
     private final UserApi userApi;
     private final CrewApi crewApi;
 
+    @Transactional(readOnly = true)
     LookbackCriteria resolve(Long viewerId, LookbackFilterParams params) {
         return resolve(viewerId, params, LocalDate.now(userApi.getTimeZone(viewerId)));
     }

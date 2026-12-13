@@ -5,6 +5,7 @@ import java.util.Optional;
 import java.util.Set;
 
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.limbing.limbing.common.exception.BusinessException;
 import com.limbing.limbing.rank.internal.exception.RankErrorType;
@@ -20,6 +21,7 @@ class ChampionDifficultySelector {
     private final SegmentBoardQueryRepository segmentBoardQueryRepository;
 
     /** 요청 난이도가 있으면 그것, 없으면 기본 난이도. */
+    @Transactional(readOnly = true)
     Optional<ChampionAxis.Difficulty> select(Long viewerId, SegmentScope scope, ChampionAxis axis,
             Long gymDifficultyId) {
         return gymDifficultyId == null

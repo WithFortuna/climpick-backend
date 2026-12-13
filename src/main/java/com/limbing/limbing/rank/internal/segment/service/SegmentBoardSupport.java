@@ -15,6 +15,7 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.limbing.limbing.common.exception.BusinessException;
 import com.limbing.limbing.gym.GymApi;
@@ -29,7 +30,12 @@ import com.limbing.limbing.user.UserSummaryInfo;
 
 import lombok.RequiredArgsConstructor;
 
-/** [INTERNAL] 세 보드가 공유하는 요청 해석·페이지 자르기·신원 입히기. */
+/**
+ * [INTERNAL] 세 보드가 공유하는 요청 해석·페이지 자르기·신원 입히기.
+ *
+ * <p>DB 를 읽는 메서드({@link #resolve}, 신원 조회)만 읽기 전용 트랜잭션을 연다. 페이지 자르기 같은 순수 계산은
+ * 커넥션을 잡지 않도록 트랜잭션을 걸지 않는다.
+ */
 @Component
 @RequiredArgsConstructor
 class SegmentBoardSupport {
@@ -43,6 +49,7 @@ class SegmentBoardSupport {
     private final UserApi userApi;
 
     /** 암장 검증을 기간 해석보다 먼저 한다 — 없는 암장이면 기간 파라미터와 무관하게 404 다. */
+    @Transactional(readOnly = true)
     SegmentScope resolve(Long viewerId, Long gymId, String period) {
         SegmentGymResponse gym = requireActiveGym(gymId);
         SegmentPeriod segmentPeriod = parsePeriod(period);
@@ -100,6 +107,7 @@ class SegmentBoardSupport {
     }
 
     /** 상세 목록용. 페이지 행과 내 행의 신원만 불러 입힌다. */
+    @Transactional(readOnly = true)
     <S extends SegmentStanding, R> Rows<R> dress(Long viewerId, List<S> rows, Optional<S> mine,
             BiFunction<S, SegmentIdentity, R> toRow) {
         Set<Long> userIds = Stream.concat(rows.stream(), mine.stream())
@@ -126,6 +134,7 @@ class SegmentBoardSupport {
     }
 
     /** 보여 줄 행의 신원. 차단 목록과 사용자 요약을 한 번씩만 부른다. */
+    @Transactional(readOnly = true)
     Map<Long, SegmentIdentity> identities(Long viewerId, Collection<Long> userIds) {
         if (userIds.isEmpty()) {
             return Map.of();

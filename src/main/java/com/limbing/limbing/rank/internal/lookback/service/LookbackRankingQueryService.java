@@ -6,7 +6,6 @@ import java.util.Map;
 import java.util.Set;
 
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 import com.limbing.limbing.rank.internal.lookback.dto.LookbackMeResponse;
 import com.limbing.limbing.rank.internal.lookback.dto.LookbackRequest;
@@ -18,19 +17,25 @@ import com.limbing.limbing.rank.internal.util.RankCursor;
 
 import lombok.RequiredArgsConstructor;
 
-/** [INTERNAL] 톺아보기 목록 조회 (RANK-004 ⑥). */
+/**
+ * [INTERNAL] 톺아보기 목록 조회 (RANK-004 ⑥).
+ *
+ * <p>트랜잭션을 열지 않는다 — 순위 캐시(Redis)를 트랜잭션 밖에서 다루기 위해서다. DB 읽기는 협력 객체
+ * ({@link LookbackCriteriaResolver}, {@link RankRowAssembler}, {@link LookbackRankingCalculator})가 메서드마다
+ * 읽기 전용 트랜잭션으로 한다.
+ */
 @Service
-@Transactional(readOnly = true)
 @RequiredArgsConstructor
 public class LookbackRankingQueryService {
 
     private final LookbackCriteriaResolver lookbackCriteriaResolver;
+    private final LookbackRankingCache lookbackRankingCache;
     private final LookbackRankingCalculator lookbackRankingCalculator;
     private final RankRowAssembler rankRowAssembler;
 
     public LookbackResponse getRanking(Long viewerId, LookbackRequest request) {
         LookbackCriteria criteria = lookbackCriteriaResolver.resolve(viewerId, request);
-        LookbackRanking ranking = lookbackRankingCalculator.rankingOf(criteria);
+        LookbackRanking ranking = lookbackRankingCache.rankingOf(criteria);
 
         RankCursor cursor = RankCursor.decode(request.cursor()).orElseGet(RankCursor::first);
         int size = LookbackPageSize.resolve(request.size());

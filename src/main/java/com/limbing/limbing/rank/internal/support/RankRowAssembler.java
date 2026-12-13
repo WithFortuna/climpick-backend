@@ -9,6 +9,7 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.limbing.limbing.gym.ClassificationApi;
 import com.limbing.limbing.rank.internal.tier.UserRatingQueryService;
@@ -38,6 +39,7 @@ public class RankRowAssembler {
      * @param withTier 세그먼트 보드처럼 티어 배지를 붙이지 않는 보드(10.1 ⑩)는 false — 티어 조회를 건너뛴다
      * @return ACTIVE 사용자만, 입력 순서를 유지한 맵
      */
+    @Transactional(readOnly = true)
     public Map<Long, RankIdentity> identities(Long viewerId, Collection<Long> userIds, boolean withTier) {
         if (userIds.isEmpty()) {
             return Map.of();
@@ -69,6 +71,7 @@ public class RankRowAssembler {
     }
 
     /** 레이팅 보드(톺아보기) 행. 행의 레이팅은 창 안 표본 전부를 합산한 값이라 상한이 없다. */
+    @Transactional(readOnly = true)
     public List<RankRowResponse> assembleUncappedRatingRows(Long viewerId, List<RankedUser> rankedUsers) {
         return uncappedRatingRows(rankedUsers, identities(viewerId,
                 rankedUsers.stream().map(RankedUser::userId).toList(), true));

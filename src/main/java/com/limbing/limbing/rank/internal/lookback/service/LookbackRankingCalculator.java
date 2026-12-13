@@ -10,10 +10,10 @@ import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.limbing.limbing.gym.StandardDifficultyApi;
 import com.limbing.limbing.gym.StandardDifficultyInfo;
-import com.limbing.limbing.rank.internal.cache.RankCacheAdapter;
 import com.limbing.limbing.rank.internal.lookback.dto.LookbackExcludedReason;
 import com.limbing.limbing.rank.internal.lookback.repository.LookbackQueryRepository;
 import com.limbing.limbing.rank.internal.lookback.repository.UserDifficultyCountRow;
@@ -24,7 +24,12 @@ import com.limbing.limbing.user.UserAttributeFilter;
 
 import lombok.RequiredArgsConstructor;
 
-/** [INTERNAL] 톺아보기 순위 산출 (RANK-004 ①~⑤, ⑧). */
+/**
+ * [INTERNAL] 톺아보기 순위 산출 (RANK-004 ①~⑤, ⑧).
+ *
+ * <p>캐시는 모른다 — 순위 캐시는 {@link LookbackRankingCache} 가 트랜잭션 밖에서 다루고, 캐시 미스일 때만
+ * {@link #compute} 를 부른다. DB 를 읽는 메서드는 각각 읽기 전용 트랜잭션을 연다.
+ */
 @Component
 @RequiredArgsConstructor
 class LookbackRankingCalculator {
@@ -41,11 +46,6 @@ class LookbackRankingCalculator {
     private final LookbackQueryRepository lookbackQueryRepository;
     private final StandardDifficultyApi standardDifficultyApi;
     private final UserApi userApi;
-    private final RankCacheAdapter rankCacheAdapter;
-
-    LookbackRanking rankingOf(LookbackCriteria criteria) {
-        return rankCacheAdapter.getOrLoad(criteria.cacheKey(), LookbackRanking.class, () -> compute(criteria));
-    }
 
     /**
      * 순위에 있으면 그 값을, 없으면 이유를 돌려준다. 판정 순서는 조건 미입력 → 구간 밖 → 표본 없음이다. 미입력이
@@ -54,6 +54,7 @@ class LookbackRankingCalculator {
      *
      * @param ownTotal 순위에 없을 때만 부른다. 상세 화면은 이미 읽은 내 표본으로 채운다
      */
+    @Transactional(readOnly = true)
     LookbackStanding standingOf(LookbackCriteria criteria, LookbackRanking ranking, Supplier<SampleTotal> ownTotal) {
         Optional<LookbackEntry> entry = ranking.entryOf(criteria.viewerId());
         if (entry.isPresent()) {
@@ -75,12 +76,15 @@ class LookbackRankingCalculator {
         return new LookbackStanding(null, null, total.ratingOrNull(), total.sampleCount());
     }
 
+    @Transactional(readOnly = true)
     SampleTotal totalOf(Long userId, ClimbDateWindow period) {
         return totalsByUser(lookbackQueryRepository.countSamplesByUserAndDifficulty(period, Set.of(userId)))
                 .getOrDefault(userId, SampleTotal.EMPTY);
     }
 
-    private LookbackRanking compute(LookbackCriteria criteria) {
+    /** 순위를 새로 집계한다. 캐시 미스일 때 {@link LookbackRankingCache} 가 부른다. */
+    @Transactional(readOnly = true)
+    LookbackRanking compute(LookbackCriteria criteria) {
         UserAttributeFilter filter = criteria.attributeFilter();
         Set<Long> candidates = criteria.scopeUserIds();
         if (!filter.isEmpty()) {

@@ -14,6 +14,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.redis.core.StringRedisTemplate;
+import org.springframework.test.util.AopTestUtils;
 
 import com.jayway.jsonpath.JsonPath;
 import com.limbing.limbing.support.rank.RankSeedSupport;
@@ -37,12 +38,17 @@ class LookbackLargePopulationIntegrationTest extends RankSeedSupport {
         if (keys != null && !keys.isEmpty()) {
             redisTemplate.delete(keys);
         }
-        lookbackRankingCalculator.maxInClauseSize = 1;
+        // @Transactional 프록시의 필드가 아니라 실제 객체의 필드를 바꿔야 계산에 반영된다.
+        target().maxInClauseSize = 1;
     }
 
     @AfterEach
     void restoreInClauseLimit() {
-        lookbackRankingCalculator.maxInClauseSize = LookbackRankingCalculator.DEFAULT_MAX_IN_CLAUSE_SIZE;
+        target().maxInClauseSize = LookbackRankingCalculator.DEFAULT_MAX_IN_CLAUSE_SIZE;
+    }
+
+    private LookbackRankingCalculator target() {
+        return AopTestUtils.getTargetObject(lookbackRankingCalculator);
     }
 
     @Test

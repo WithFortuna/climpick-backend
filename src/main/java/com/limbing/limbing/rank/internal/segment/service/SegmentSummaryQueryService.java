@@ -8,7 +8,6 @@ import java.util.Set;
 import java.util.stream.Stream;
 
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 import com.limbing.limbing.rank.internal.segment.dto.ChampionDifficultyResponse;
 import com.limbing.limbing.rank.internal.segment.dto.ChampionRowResponse;
@@ -29,10 +28,12 @@ import lombok.RequiredArgsConstructor;
  * [INTERNAL] 세그먼트 보드 메인 (RANK-005 ④) — 세 보드의 캐시된 순위에서 1·2·3위와 내 행만 뽑는다.
  *
  * <p>신원(차단 목록·사용자 요약)은 세 보드에 보일 사용자를 모아 한 번만 부른다.
+ *
+ * <p>트랜잭션을 열지 않는다 — 순위 캐시(Redis)를 트랜잭션 밖에서 다루기 위해서다. DB 읽기는 협력 객체
+ * ({@link SegmentBoardSupport}, {@link SegmentStandingsCalculator} 등)가 메서드마다 읽기 전용 트랜잭션으로 한다.
  */
 @Service
 @RequiredArgsConstructor
-@Transactional(readOnly = true)
 public class SegmentSummaryQueryService {
 
     private final SegmentBoardSupport segmentBoardSupport;

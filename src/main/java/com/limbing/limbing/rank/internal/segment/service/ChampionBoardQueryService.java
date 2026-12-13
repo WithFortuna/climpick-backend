@@ -4,7 +4,6 @@ import java.util.List;
 import java.util.Optional;
 
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 import com.limbing.limbing.rank.internal.segment.dto.ChampionBoardResponse;
 import com.limbing.limbing.rank.internal.segment.dto.ChampionDifficultyResponse;
@@ -13,10 +12,14 @@ import com.limbing.limbing.rank.internal.segment.service.ChampionStandings.Champ
 
 import lombok.RequiredArgsConstructor;
 
-/** [INTERNAL] Champion 보드 조회 (RANK-005 ⑦). 난이도를 바꾸면 목록·내 순위가 통째로 바뀐다. */
+/**
+ * [INTERNAL] Champion 보드 조회 (RANK-005 ⑦). 난이도를 바꾸면 목록·내 순위가 통째로 바뀐다.
+ *
+ * <p>트랜잭션을 열지 않는다 — 순위 캐시(Redis)를 트랜잭션 밖에서 다루기 위해서다. DB 읽기는 협력 객체
+ * ({@link SegmentBoardSupport}, {@link SegmentStandingsCalculator} 등)가 메서드마다 읽기 전용 트랜잭션으로 한다.
+ */
 @Service
 @RequiredArgsConstructor
-@Transactional(readOnly = true)
 public class ChampionBoardQueryService {
 
     private final SegmentBoardSupport segmentBoardSupport;
