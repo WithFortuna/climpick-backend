@@ -2,7 +2,7 @@ package com.limbing.limbing.rank.internal.leaderboard.dto;
 
 import java.math.BigDecimal;
 
-import com.limbing.limbing.rank.internal.rating.RatingFormula;
+import com.limbing.limbing.rank.internal.rating.domain.RatingFormula;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 

@@ -8,7 +8,7 @@ import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
 
 import com.limbing.limbing.gym.GymDifficultyMappingChangedEvent;
-import com.limbing.limbing.rank.internal.rating.RatingFormula;
+import com.limbing.limbing.rank.internal.rating.domain.RatingFormula;
 import com.limbing.limbing.rank.internal.rating.repository.RatingQueryRepository;
 import com.limbing.limbing.record.RatingScoreChangedEvent;
 

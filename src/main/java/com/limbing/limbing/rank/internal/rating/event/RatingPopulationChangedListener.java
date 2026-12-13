@@ -5,8 +5,8 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.event.TransactionalEventListener;
 
 import com.limbing.limbing.rank.internal.config.RatingAsyncConfig;
-import com.limbing.limbing.rank.internal.rating.RatingRefreshMode;
-import com.limbing.limbing.rank.internal.rating.RatingRefreshService;
+import com.limbing.limbing.rank.internal.rating.service.RatingRefreshMode;
+import com.limbing.limbing.rank.internal.rating.service.RatingRefreshService;
 import com.limbing.limbing.record.RatingPopulationChangedEvent;
 
 import lombok.RequiredArgsConstructor;

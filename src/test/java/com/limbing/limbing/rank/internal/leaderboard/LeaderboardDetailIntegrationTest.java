@@ -14,7 +14,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import com.jayway.jsonpath.JsonPath;
-import com.limbing.limbing.rank.internal.rating.RatingFormula;
+import com.limbing.limbing.rank.internal.rating.domain.RatingFormula;
 import com.limbing.limbing.support.rank.RankSeedSupport;
 
 /**

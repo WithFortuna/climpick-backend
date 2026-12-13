@@ -2,7 +2,7 @@ package com.limbing.limbing.rank.internal.lookback.service;
 
 import java.math.BigDecimal;
 
-import com.limbing.limbing.rank.internal.rating.RatingFormula;
+import com.limbing.limbing.rank.internal.rating.domain.RatingFormula;
 
 /** [INTERNAL] 한 사용자의 기간 창 표본 합계. 톺아보기는 상위 200 절단 없이 전부 1항에 넣는다(RANK-004 ①). */
 record SampleTotal(long scoreSum, int sampleCount) {

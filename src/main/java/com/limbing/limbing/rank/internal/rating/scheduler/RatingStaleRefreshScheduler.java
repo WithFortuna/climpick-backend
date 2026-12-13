@@ -7,9 +7,9 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
 import com.limbing.limbing.common.monitoring.BatchRunGauges;
-import com.limbing.limbing.rank.internal.rating.RatingFormula;
-import com.limbing.limbing.rank.internal.rating.RatingRefreshMode;
-import com.limbing.limbing.rank.internal.rating.RatingRefreshService;
+import com.limbing.limbing.rank.internal.rating.domain.RatingFormula;
+import com.limbing.limbing.rank.internal.rating.service.RatingRefreshMode;
+import com.limbing.limbing.rank.internal.rating.service.RatingRefreshService;
 import com.limbing.limbing.rank.internal.rating.repository.RatingQueryRepository;
 
 import io.micrometer.core.instrument.MeterRegistry;

@@ -19,6 +19,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.test.util.AopTestUtils;
 import org.springframework.transaction.support.TransactionTemplate;
 
+import com.limbing.limbing.rank.internal.rating.service.RatingVersionService;
 import com.limbing.limbing.record.RatingPopulationChangedEvent;
 import com.limbing.limbing.support.IntegrationTestSupport;
 

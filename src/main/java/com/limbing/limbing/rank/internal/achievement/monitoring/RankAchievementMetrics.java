@@ -13,7 +13,7 @@ import org.springframework.stereotype.Component;
 
 import com.fasterxml.jackson.annotation.JsonSubTypes;
 import com.limbing.limbing.rank.RankAchievement;
-import com.limbing.limbing.rank.internal.rating.RatingRefreshMode;
+import com.limbing.limbing.rank.internal.rating.service.RatingRefreshMode;
 
 import io.micrometer.core.instrument.Counter;
 import io.micrometer.core.instrument.MeterRegistry;

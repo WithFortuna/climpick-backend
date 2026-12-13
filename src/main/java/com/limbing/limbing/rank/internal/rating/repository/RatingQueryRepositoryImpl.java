@@ -7,7 +7,6 @@ import java.util.List;
 
 import org.springframework.stereotype.Repository;
 
-import com.limbing.limbing.rank.internal.rating.RatingRecordRow;
 import com.limbing.limbing.record.internal.domain.ClimbResult;
 import com.limbing.limbing.record.internal.domain.RecordStatus;
 import com.querydsl.core.types.Projections;

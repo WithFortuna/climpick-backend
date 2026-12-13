@@ -1,4 +1,4 @@
-package com.limbing.limbing.rank.internal.rating;
+package com.limbing.limbing.rank.internal.rating.domain;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;

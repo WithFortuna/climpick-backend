@@ -1,4 +1,4 @@
-package com.limbing.limbing.rank.internal.rating;
+package com.limbing.limbing.rank.internal.rating.service;
 
 /**
  * [INTERNAL] 레이팅 재계산 뒤 성취 스냅샷을 어떻게 맞출지 (RANK-008).

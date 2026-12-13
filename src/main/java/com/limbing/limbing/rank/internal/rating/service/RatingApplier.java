@@ -1,4 +1,4 @@
-package com.limbing.limbing.rank.internal.rating;
+package com.limbing.limbing.rank.internal.rating.service;
 
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Propagation;

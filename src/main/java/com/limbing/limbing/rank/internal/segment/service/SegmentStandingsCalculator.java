@@ -17,7 +17,7 @@ import com.limbing.limbing.gym.ClassificationApi;
 import com.limbing.limbing.gym.GymDifficultyInfo;
 import com.limbing.limbing.gym.StandardDifficultyApi;
 import com.limbing.limbing.gym.StandardDifficultyInfo;
-import com.limbing.limbing.rank.internal.rating.RatingFormula;
+import com.limbing.limbing.rank.internal.rating.domain.RatingFormula;
 import com.limbing.limbing.rank.internal.segment.repository.SegmentBoardQueryRepository;
 import com.limbing.limbing.rank.internal.segment.repository.UserCompletionRow;
 import com.limbing.limbing.rank.internal.segment.repository.UserDifficultyCompletionRow;

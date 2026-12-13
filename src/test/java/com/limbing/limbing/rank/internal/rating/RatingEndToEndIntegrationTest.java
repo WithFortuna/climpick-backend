@@ -15,6 +15,9 @@ import org.springframework.jdbc.core.ConnectionCallback;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.support.TransactionTemplate;
 
+import com.limbing.limbing.rank.internal.rating.service.RatingRefreshMode;
+import com.limbing.limbing.rank.internal.rating.service.RatingRefreshService;
+import com.limbing.limbing.rank.internal.rating.service.RatingVersionService;
 import com.limbing.limbing.support.IntegrationTestSupport;
 
 /**

@@ -1,4 +1,4 @@
-package com.limbing.limbing.rank.internal.rating;
+package com.limbing.limbing.rank.internal.rating.repository;
 
 import java.time.LocalDate;
 

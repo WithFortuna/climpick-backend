@@ -3,8 +3,6 @@ package com.limbing.limbing.rank.internal.rating.repository;
 import java.time.LocalDate;
 import java.util.List;
 
-import com.limbing.limbing.rank.internal.rating.RatingRecordRow;
-
 /**
  * [INTERNAL] 레이팅 모집단 조회. {@code records} 만 만진다.
  *

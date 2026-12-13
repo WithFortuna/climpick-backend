@@ -20,9 +20,9 @@ import org.springframework.transaction.support.TransactionTemplate;
 
 import com.limbing.limbing.rank.internal.achievement.service.RatingAchievementEvaluator;
 import com.limbing.limbing.rank.internal.achievement.service.RatingSnapshotOverwriter;
-import com.limbing.limbing.rank.internal.rating.RatingRefreshMode;
-import com.limbing.limbing.rank.internal.rating.RatingRefreshService;
-import com.limbing.limbing.rank.internal.rating.RatingVersionService;
+import com.limbing.limbing.rank.internal.rating.service.RatingRefreshMode;
+import com.limbing.limbing.rank.internal.rating.service.RatingRefreshService;
+import com.limbing.limbing.rank.internal.rating.service.RatingVersionService;
 import com.limbing.limbing.support.AsyncSideEffectSupport;
 import com.limbing.limbing.support.IntegrationTestSupport;
 

@@ -3,7 +3,7 @@ package com.limbing.limbing.rank.internal.rating.event;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
 
-import com.limbing.limbing.rank.internal.rating.RatingVersionService;
+import com.limbing.limbing.rank.internal.rating.service.RatingVersionService;
 import com.limbing.limbing.record.RatingPopulationChangedEvent;
 import com.limbing.limbing.record.RatingScoreChangedEvent;
 

@@ -21,9 +21,9 @@ import com.limbing.limbing.rank.internal.leaderboard.dto.LeaderboardRecordRespon
 import com.limbing.limbing.rank.internal.leaderboard.dto.MonthlyRatingResponse;
 import com.limbing.limbing.rank.internal.leaderboard.repository.RecordThumbnailQueryRepository;
 import com.limbing.limbing.rank.internal.leaderboard.service.LeaderboardRankInfo;
-import com.limbing.limbing.rank.internal.rating.RatingCalculator;
-import com.limbing.limbing.rank.internal.rating.RatingFormula;
-import com.limbing.limbing.rank.internal.rating.RatingSample;
+import com.limbing.limbing.rank.internal.rating.service.RatingCalculator;
+import com.limbing.limbing.rank.internal.rating.domain.RatingFormula;
+import com.limbing.limbing.rank.internal.rating.domain.RatingSample;
 import com.limbing.limbing.rank.internal.tier.UserRatingQueryService;
 import com.limbing.limbing.rank.internal.util.RecordRankCursor;
 import com.limbing.limbing.user.UserApi;

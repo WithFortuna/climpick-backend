@@ -1,4 +1,4 @@
-package com.limbing.limbing.rank.internal.rating;
+package com.limbing.limbing.rank.internal.rating.service;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -15,7 +15,9 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.limbing.limbing.gym.StandardDifficultyApi;
 import com.limbing.limbing.gym.StandardDifficultyInfo;
+import com.limbing.limbing.rank.internal.rating.domain.RatingSample;
 import com.limbing.limbing.rank.internal.rating.repository.RatingQueryRepository;
+import com.limbing.limbing.rank.internal.rating.repository.RatingRecordRow;
 import com.limbing.limbing.user.UserApi;
 
 import lombok.RequiredArgsConstructor;

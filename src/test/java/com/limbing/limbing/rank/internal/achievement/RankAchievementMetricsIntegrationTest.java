@@ -7,7 +7,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import com.limbing.limbing.rank.internal.achievement.monitoring.RankAchievementMetrics.EvaluationPath;
-import com.limbing.limbing.rank.internal.rating.RatingRefreshMode;
+import com.limbing.limbing.rank.internal.rating.service.RatingRefreshMode;
 import com.limbing.limbing.support.IntegrationTestSupport;
 
 import io.micrometer.core.instrument.MeterRegistry;

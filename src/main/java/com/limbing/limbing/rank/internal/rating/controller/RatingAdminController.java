@@ -15,7 +15,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.limbing.limbing.common.exception.BusinessException;
 import com.limbing.limbing.rank.internal.config.RatingAsyncConfig;
 import com.limbing.limbing.rank.internal.exception.RankErrorType;
-import com.limbing.limbing.rank.internal.rating.RatingFullRecalculationService;
+import com.limbing.limbing.rank.internal.rating.service.RatingFullRecalculationService;
 
 @RestController
 @RequestMapping("/api/v1/admin/ratings")
