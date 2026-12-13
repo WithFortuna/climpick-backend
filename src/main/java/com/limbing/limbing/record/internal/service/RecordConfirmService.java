@@ -8,7 +8,7 @@ import com.limbing.limbing.record.internal.dto.ConfirmUploadResponse;
 import com.limbing.limbing.record.internal.exception.RecordBusinessException;
 import com.limbing.limbing.record.internal.exception.RecordErrorType;
 import com.limbing.limbing.record.internal.repository.RecordRepository;
-import com.limbing.limbing.record.internal.statistics.cache.StatisticsCacheEvictor;
+import com.limbing.limbing.record.internal.statistics.StatisticsChangedPublisher;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -27,7 +27,7 @@ public class RecordConfirmService {
 
     private final RecordRepository recordRepository;
     private final RecordProcessingOutboxService outboxService;
-    private final StatisticsCacheEvictor statisticsCacheEvictor;
+    private final StatisticsChangedPublisher statisticsChangedPublisher;
     private final WorkoutSessionVersionGuard workoutSessionVersionGuard;
 
     /**
@@ -57,9 +57,9 @@ public class RecordConfirmService {
         outboxService.enqueue(record.getId(), record.getObjectKey());
 
         // 이 전이(PENDING→PROCESSING)만으로는 통계가 바뀌지 않는다 — 모집단은 COMPLETED 뿐이라
-        // 실제 진입은 RecordProcessingService.markCompleted 다. 재업로드로 COMPLETED 였던 기록이
+        // 실제 진입은 RecordMarkingService.markCompleted 다. 재업로드로 COMPLETED 였던 기록이
         // PENDING 을 거쳐 여기로 들어오는 경로가 있어 방어적으로 함께 버린다.
-        statisticsCacheEvictor.evict(record.getUserId());
+        statisticsChangedPublisher.publish(record.getUserId());
 
         return new ConfirmUploadResponse(record.getId(), record.getStatus());
     }

@@ -21,7 +21,6 @@ import com.limbing.limbing.record.internal.infra.VideoUploadTargetFactory.VideoU
 import com.limbing.limbing.record.internal.repository.RecordRepository;
 import com.limbing.limbing.record.internal.scheduler.RecordVideoDeletionScheduler;
 import com.limbing.limbing.record.internal.event.rating.RatingPopulationChangedPublisher;
-import com.limbing.limbing.record.internal.statistics.cache.StatisticsCacheEvictor;
 
 import lombok.RequiredArgsConstructor;
 
@@ -45,7 +44,6 @@ public class RecordRegistrationService {
     private final VideoUploadTargetFactory videoUploadTargetFactory;
     private final RecordVideoDeletionScheduler recordVideoDeletionScheduler;
     private final RecordPublicationEventPublisher recordPublicationEventPublisher;
-    private final StatisticsCacheEvictor statisticsCacheEvictor;
     private final RatingPopulationChangedPublisher ratingPopulationChangedPublisher;
     private final ClimbDateValidator climbDateValidator;
 

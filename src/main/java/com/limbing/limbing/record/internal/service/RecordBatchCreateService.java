@@ -33,7 +33,7 @@ import com.limbing.limbing.record.internal.infra.VideoUploadTargetFactory;
 import com.limbing.limbing.record.internal.infra.VideoUploadTargetFactory.VideoUploadTarget;
 import com.limbing.limbing.record.internal.repository.RecordRepository;
 import com.limbing.limbing.record.internal.repository.WorkoutSessionRepository;
-import com.limbing.limbing.record.internal.statistics.cache.StatisticsCacheEvictor;
+import com.limbing.limbing.record.internal.statistics.StatisticsChangedPublisher;
 import com.limbing.limbing.common.exception.mysql.MySQLConstraintViolations;
 
 import lombok.RequiredArgsConstructor;
@@ -62,7 +62,7 @@ public class RecordBatchCreateService {
     private final VideoUploadTargetFactory videoUploadTargetFactory;
     private final PresignedUrlGenerator presignedUrlGenerator;
     private final GymApi gymApi;
-    private final StatisticsCacheEvictor statisticsCacheEvictor;
+    private final StatisticsChangedPublisher statisticsChangedPublisher;
     private final ClimbDateValidator climbDateValidator;
 
     @Transactional
@@ -108,7 +108,7 @@ public class RecordBatchCreateService {
         WorkoutSession session = saveSession(userId, request);
         List<RecordItemResponse> items = saveRecords(userId, request, session);
 
-        statisticsCacheEvictor.evict(userId);
+        statisticsChangedPublisher.publish(userId);
         return new RecordBatchCreateResponse(session.getId(), items);
     }
 

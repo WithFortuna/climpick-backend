@@ -16,7 +16,7 @@ import lombok.RequiredArgsConstructor;
  * <p>호출자 트랜잭션 안에서 불러야 한다. rank 가 이 이벤트를 동기로 받아 같은 트랜잭션에서 version 을
  * 올리므로 롤백 시 함께 되돌아가고, 재계산은 커밋된 뒤에만 돈다.
  *
- * <p>{@code statisticsCacheEvictor.evict()} 옆에 두되 호출 지점이 같지는 않다 — 통계는
+ * <p>{@code statisticsChangedPublisher.publish()} 옆에 두되 호출 지점이 같지는 않다 — 통계는
  * {@code outdated} 플래그 변경에도 무효화해야 하지만 레이팅 모집단에는 그 조건이 없다.
  *
  * <p>트랜잭션 끝에서 부르는 것이 좋다. version 증가가 {@code rank_user_ratings} 행에 X 락을 걸고

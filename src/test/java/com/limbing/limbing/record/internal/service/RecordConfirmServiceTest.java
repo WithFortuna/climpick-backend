@@ -23,7 +23,7 @@ import com.limbing.limbing.record.internal.dto.ConfirmUploadResponse;
 import com.limbing.limbing.record.internal.exception.RecordBusinessException;
 import com.limbing.limbing.record.internal.exception.RecordErrorType;
 import com.limbing.limbing.record.internal.repository.RecordRepository;
-import com.limbing.limbing.record.internal.statistics.cache.StatisticsCacheEvictor;
+import com.limbing.limbing.record.internal.statistics.StatisticsChangedPublisher;
 
 @ExtendWith(MockitoExtension.class)
 @DisplayName("RecordConfirmService 단위 테스트")
@@ -39,7 +39,7 @@ class RecordConfirmServiceTest {
     @Mock
     private RecordProcessingOutboxService outboxService;
     @Mock
-    private StatisticsCacheEvictor statisticsCacheEvictor;
+    private StatisticsChangedPublisher statisticsChangedPublisher;
     @Mock
     private WorkoutSessionVersionGuard workoutSessionVersionGuard;
 
@@ -47,7 +47,7 @@ class RecordConfirmServiceTest {
     private RecordConfirmService recordConfirmService;
 
     @Test
-    @DisplayName("PENDING 기록은 PROCESSING 으로 전이하고 outbox 적재·통계 캐시 무효화를 수행한다")
+    @DisplayName("PENDING 기록은 PROCESSING 으로 전이하고 outbox 적재·통계 변경 발행을 수행한다")
     void shouldStartProcessingAndEnqueueOutbox_whenRecordIsPending() {
         // given
         Record record = pendingRecord();
@@ -61,7 +61,7 @@ class RecordConfirmServiceTest {
         assertThat(response.recordId()).isEqualTo(RECORD_ID);
         assertThat(response.status()).isEqualTo(RecordStatus.PROCESSING);
         then(outboxService).should().enqueue(RECORD_ID, OBJECT_KEY);
-        then(statisticsCacheEvictor).should().evict(USER_ID);
+        then(statisticsChangedPublisher).should().publish(USER_ID);
     }
 
     @Test
@@ -107,7 +107,7 @@ class RecordConfirmServiceTest {
         assertThat(response.recordId()).isEqualTo(RECORD_ID);
         assertThat(response.status()).isEqualTo(RecordStatus.PROCESSING);
         then(outboxService).shouldHaveNoInteractions();
-        then(statisticsCacheEvictor).shouldHaveNoInteractions();
+        then(statisticsChangedPublisher).shouldHaveNoInteractions();
     }
 
     @Test
@@ -124,7 +124,7 @@ class RecordConfirmServiceTest {
         assertThat(record.getStatus()).isEqualTo(RecordStatus.COMPLETED);
         assertThat(response.status()).isEqualTo(RecordStatus.COMPLETED);
         then(outboxService).shouldHaveNoInteractions();
-        then(statisticsCacheEvictor).shouldHaveNoInteractions();
+        then(statisticsChangedPublisher).shouldHaveNoInteractions();
     }
 
     @Test
@@ -141,7 +141,7 @@ class RecordConfirmServiceTest {
                         e -> assertThat(e.errorType()).isEqualTo(RecordErrorType.INVALID_RECORD_STATUS));
         assertThat(record.getStatus()).isEqualTo(RecordStatus.FAILED);
         then(outboxService).shouldHaveNoInteractions();
-        then(statisticsCacheEvictor).shouldHaveNoInteractions();
+        then(statisticsChangedPublisher).shouldHaveNoInteractions();
     }
 
     @Test
@@ -156,7 +156,7 @@ class RecordConfirmServiceTest {
                 .isInstanceOfSatisfying(RecordBusinessException.class,
                         e -> assertThat(e.errorType()).isEqualTo(RecordErrorType.RECORD_FORBIDDEN));
         then(outboxService).shouldHaveNoInteractions();
-        then(statisticsCacheEvictor).shouldHaveNoInteractions();
+        then(statisticsChangedPublisher).shouldHaveNoInteractions();
     }
 
     @Test
@@ -170,7 +170,7 @@ class RecordConfirmServiceTest {
                 .isInstanceOfSatisfying(RecordBusinessException.class,
                         e -> assertThat(e.errorType()).isEqualTo(RecordErrorType.RECORD_NOT_FOUND));
         then(outboxService).shouldHaveNoInteractions();
-        then(statisticsCacheEvictor).shouldHaveNoInteractions();
+        then(statisticsChangedPublisher).shouldHaveNoInteractions();
     }
 
     private Record pendingRecord() {

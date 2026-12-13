@@ -105,18 +105,14 @@ public class StatisticsCacheAdapter {
     /**
      * 무효화. 옛 버전의 키들은 지우지 않고 TTL 로 만료시킨다 — 지우려면 결국 SCAN 이 필요하다.
      *
-     * <p>읽기·쓰기 실패와 달리 여기는 ERROR 다. 조용히 삼키면 낡은 통계가 payload TTL 만큼
-     * 그대로 남아 사용자에게 <b>틀린 값</b>이 보인다 — 나머지 둘은 최악이 재계산일 뿐이다.
+     * <p>읽기·쓰기 실패와 달리 여기는 삼키지 않는다. 삼키면 낡은 통계가 payload TTL 만큼 그대로 남아 사용자에게
+     * <b>틀린 값</b>이 보인다 — 나머지 둘은 최악이 재계산일 뿐이다. 호출자({@link StatisticsCacheInvalidationListener})가
+     * 실패를 publication 에 남겨 재발행으로 다시 시도한다.
      */
     public void bumpVersion(Long userId) {
         String versionKey = VERSION_PREFIX + userId;
-        try {
-            redisTemplate.opsForValue().increment(versionKey);
-            redisTemplate.expire(versionKey, VERSION_TTL);
-        } catch (RuntimeException exception) {
-            log.error("[STATISTICS-CACHE] invalidation failed, stale statistics may persist up to TTL: userId={}",
-                    userId, exception);
-        }
+        redisTemplate.opsForValue().increment(versionKey);
+        redisTemplate.expire(versionKey, VERSION_TTL);
     }
 
     String key(Long userId, StatisticsCacheTab tab, String variant) {

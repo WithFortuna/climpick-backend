@@ -10,7 +10,7 @@ import com.limbing.limbing.record.internal.exception.RecordErrorType;
 import com.limbing.limbing.record.internal.repository.RecordRepository;
 import com.limbing.limbing.record.internal.scheduler.RecordVideoDeletionScheduler;
 import com.limbing.limbing.record.internal.event.rating.RatingPopulationChangedPublisher;
-import com.limbing.limbing.record.internal.statistics.cache.StatisticsCacheEvictor;
+import com.limbing.limbing.record.internal.statistics.StatisticsChangedPublisher;
 
 import lombok.RequiredArgsConstructor;
 
@@ -27,7 +27,7 @@ public class RecordMarkingService {
     private final RecordRepository recordRepository;
     private final RecordPublicationEventPublisher recordPublicationEventPublisher;
     private final RecordVideoDeletionScheduler recordVideoDeletionScheduler;
-    private final StatisticsCacheEvictor statisticsCacheEvictor;
+    private final StatisticsChangedPublisher statisticsChangedPublisher;
     private final RatingPopulationChangedPublisher ratingPopulationChangedPublisher;
     private final WorkoutSessionVersionGuard workoutSessionVersionGuard;
 
@@ -45,7 +45,7 @@ public class RecordMarkingService {
         record.markCompleted(videoUrl, thumbnailUrl);
 
         recordPublicationEventPublisher.publishIfChanged(record, publishedBefore);
-        statisticsCacheEvictor.evict(record.getUserId());
+        statisticsChangedPublisher.publish(record.getUserId());
         // 레이팅 모집단('영상 있는 완등')에 들어오는 유일한 지점이다 — 등록·배치 등록은 PENDING 이거나
         ratingPopulationChangedPublisher.publish(record.getUserId());
     }
@@ -55,7 +55,7 @@ public class RecordMarkingService {
     public void markFailed(Long recordId) {
         recordRepository.findById(recordId).ifPresent(record -> {
             record.markFailed();
-            statisticsCacheEvictor.evict(record.getUserId());
+            statisticsChangedPublisher.publish(record.getUserId());
             ratingPopulationChangedPublisher.publish(record.getUserId());
         });
     }
