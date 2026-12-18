@@ -54,12 +54,11 @@ public final class Ranking {
         for (int index = 0; index < sorted.size(); index++) {
             T item = sorted.get(index);
             BigDecimal score = scoreOf.apply(item);
-            if (previousScore != null && sameScore(score, previousScore)) {
-                addWithSameRank(ranked, currentRank, item);
-            } else {
+            if (previousScore == null || !sameScore(score, previousScore)) {
                 currentRank = index + 1L;
                 previousScore = score;
             }
+            ranked.add(new Ranked<>(currentRank, item));
         }
         return ranked;
     }
@@ -73,10 +72,6 @@ public final class Ranking {
             .sorted(order)
             .toList();
         return sorted;
-    }
-
-    private static <T> boolean addWithSameRank(List<Ranked<T>> ranked, long currentRank, T item) {
-        return ranked.add(new Ranked<>(currentRank, item));
     }
 
     private static boolean sameScore(BigDecimal score, BigDecimal previousScore) {
