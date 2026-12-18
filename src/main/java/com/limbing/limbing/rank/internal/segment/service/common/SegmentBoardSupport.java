@@ -1,4 +1,4 @@
-package com.limbing.limbing.rank.internal.segment.service;
+package com.limbing.limbing.rank.internal.segment.service.common;
 
 import java.time.LocalDate;
 import java.util.Collection;
@@ -38,7 +38,7 @@ import lombok.RequiredArgsConstructor;
  */
 @Component
 @RequiredArgsConstructor
-class SegmentBoardSupport {
+public class SegmentBoardSupport {
 
     static final int PREVIEW_SIZE = 3;
 
@@ -50,7 +50,7 @@ class SegmentBoardSupport {
 
     /** 암장 검증을 기간 해석보다 먼저 한다 — 없는 암장이면 기간 파라미터와 무관하게 404 다. */
     @Transactional(readOnly = true)
-    SegmentScope resolve(Long viewerId, Long gymId, String period) {
+    public SegmentScope resolve(Long viewerId, Long gymId, String period) {
         SegmentGymResponse gym = requireActiveGym(gymId);
         SegmentPeriod segmentPeriod = parsePeriod(period);
         LocalDate viewerToday = LocalDate.now(userApi.getTimeZone(viewerId));
@@ -83,7 +83,7 @@ class SegmentBoardSupport {
     }
 
     /** 해석할 수 없는 커서는 첫 페이지로 본다({@link RankCursor} 규칙). */
-    <S extends SegmentStanding> SegmentPage<S> page(List<S> standings, String cursor, int size) {
+    public <S extends SegmentStanding> SegmentPage<S> page(List<S> standings, String cursor, int size) {
         int pageSize = Math.min(MAX_PAGE_SIZE, Math.max(MIN_PAGE_SIZE, size));
         RankCursor position = RankCursor.decode(cursor).orElseGet(RankCursor::first);
         List<S> window = standings.stream()
@@ -98,17 +98,17 @@ class SegmentBoardSupport {
         return new SegmentPage<>(rows, nextCursor, hasNext, standings.size());
     }
 
-    <S extends SegmentStanding> List<S> top(List<S> standings) {
+    public <S extends SegmentStanding> List<S> top(List<S> standings) {
         return standings.stream().limit(PREVIEW_SIZE).toList();
     }
 
-    <S extends SegmentStanding> Optional<S> mine(List<S> standings, Long viewerId) {
+    public <S extends SegmentStanding> Optional<S> mine(List<S> standings, Long viewerId) {
         return standings.stream().filter(standing -> standing.userId().equals(viewerId)).findFirst();
     }
 
     /** 상세 목록용. 페이지 행과 내 행의 신원만 불러 입힌다. */
     @Transactional(readOnly = true)
-    <S extends SegmentStanding, R> Rows<R> dress(Long viewerId, List<S> rows, Optional<S> mine,
+    public <S extends SegmentStanding, R> Rows<R> dress(Long viewerId, List<S> rows, Optional<S> mine,
             BiFunction<S, SegmentIdentity, R> toRow) {
         Set<Long> userIds = Stream.concat(rows.stream(), mine.stream())
                 .map(SegmentStanding::userId)
@@ -120,7 +120,7 @@ class SegmentBoardSupport {
      * 불러 둔 신원을 입힌다. 캐시가 만들어진 뒤 탈퇴한 사용자는 신원이 없어 행에서 빠진다 — 순위 번호는
      * 캐시가 만료될 때 다시 매겨진다.
      */
-    <S extends SegmentStanding, R> Rows<R> dress(List<S> rows, Optional<S> mine,
+    public <S extends SegmentStanding, R> Rows<R> dress(List<S> rows, Optional<S> mine,
             Map<Long, SegmentIdentity> identities, BiFunction<S, SegmentIdentity, R> toRow) {
         List<R> dressedRows = rows.stream()
                 .filter(standing -> identities.containsKey(standing.userId()))
@@ -135,7 +135,7 @@ class SegmentBoardSupport {
 
     /** 보여 줄 행의 신원. 차단 목록과 사용자 요약을 한 번씩만 부른다. */
     @Transactional(readOnly = true)
-    Map<Long, SegmentIdentity> identities(Long viewerId, Collection<Long> userIds) {
+    public Map<Long, SegmentIdentity> identities(Long viewerId, Collection<Long> userIds) {
         if (userIds.isEmpty()) {
             return Map.of();
         }
@@ -148,6 +148,6 @@ class SegmentBoardSupport {
     }
 
     /** 신원을 입힌 페이지 행과 내 행. 내가 모집단 밖이면 {@code mine} 은 null 이다. */
-    record Rows<R>(List<R> rows, R mine) {
+    public record Rows<R>(List<R> rows, R mine) {
     }
 }

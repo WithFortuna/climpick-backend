@@ -9,8 +9,8 @@ import java.util.Set;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-import com.limbing.limbing.rank.internal.segment.service.ChampionStandings.ChampionStanding;
 import com.limbing.limbing.rank.internal.segment.service.SegmentTop3Transition;
+import com.limbing.limbing.rank.internal.segment.service.champion.ChampionStandings.ChampionStanding;
 
 class SegmentTop3TransitionTest {
 

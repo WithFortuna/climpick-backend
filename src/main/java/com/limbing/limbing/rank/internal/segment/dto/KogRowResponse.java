@@ -1,6 +1,6 @@
 package com.limbing.limbing.rank.internal.segment.dto;
 
-import com.limbing.limbing.rank.internal.segment.service.KogStandings.KogStanding;
+import com.limbing.limbing.rank.internal.segment.service.kog.KogStandings.KogStanding;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 

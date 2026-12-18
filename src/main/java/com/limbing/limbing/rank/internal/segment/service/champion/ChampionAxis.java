@@ -1,4 +1,4 @@
-package com.limbing.limbing.rank.internal.segment.service;
+package com.limbing.limbing.rank.internal.segment.service.champion;
 
 import java.util.List;
 import java.util.Optional;

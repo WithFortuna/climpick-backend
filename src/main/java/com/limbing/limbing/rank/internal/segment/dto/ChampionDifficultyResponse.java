@@ -1,6 +1,6 @@
 package com.limbing.limbing.rank.internal.segment.dto;
 
-import com.limbing.limbing.rank.internal.segment.service.ChampionAxis;
+import com.limbing.limbing.rank.internal.segment.service.champion.ChampionAxis;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 

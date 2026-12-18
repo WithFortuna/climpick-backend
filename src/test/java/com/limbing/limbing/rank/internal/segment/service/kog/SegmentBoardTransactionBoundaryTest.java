@@ -1,4 +1,4 @@
-package com.limbing.limbing.rank.internal.segment.service;
+package com.limbing.limbing.rank.internal.segment.service.kog;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
@@ -39,14 +39,17 @@ import com.limbing.limbing.rank.internal.cache.RankCacheAdapter;
 import com.limbing.limbing.rank.internal.segment.dto.KogBoardResponse;
 import com.limbing.limbing.rank.internal.segment.repository.SegmentBoardQueryRepository;
 import com.limbing.limbing.rank.internal.segment.repository.UserDifficultyCompletionRow;
-import com.limbing.limbing.rank.internal.util.PacePusherScoreTable;
+import com.limbing.limbing.rank.internal.segment.service.common.DifficultyCompletionLoader;
+import com.limbing.limbing.rank.internal.segment.service.common.DifficultyCompletionReader;
+import com.limbing.limbing.rank.internal.segment.service.common.SegmentBoardSupport;
+import com.limbing.limbing.rank.internal.segment.service.common.WithdrawnUserExcluder;
 import com.limbing.limbing.support.NoOpTransactionManager;
 import com.limbing.limbing.user.UserApi;
 import com.limbing.limbing.user.UserSummaryInfo;
 
 /**
  * 세그먼트 보드 조회에서 캐시(Redis)는 트랜잭션 밖, DB 읽기는 트랜잭션 안에서 일어나는지 실제 트랜잭션 프록시로 본다.
- * 협력 객체의 package-private {@code @Transactional} 메서드가 프록시를 타는지도 함께 확인된다.
+ * 보드 ranker 처럼 package-private 클래스의 {@code @Transactional} 메서드가 프록시를 타는지도 함께 확인된다.
  *
  * <p>KOG 는 보드 캐시 미스 안에서 집계 캐시를 한 번 더 거친다. 바깥 계산을 통째로 트랜잭션으로 묶으면 안쪽 캐시가
  * 트랜잭션 안으로 들어가므로, 그 경로를 일부러 태운다.
@@ -168,20 +171,35 @@ class SegmentBoardTransactionBoundaryTest {
         }
 
         @Bean
-        SegmentStandingsCalculator segmentStandingsCalculator(SegmentBoardQueryRepository repository,
-                ClassificationApi classificationApi, StandardDifficultyApi standardDifficultyApi, UserApi userApi) {
-            return new SegmentStandingsCalculator(repository, classificationApi, standardDifficultyApi, userApi,
-                    mock(PacePusherScoreTable.class));
+        WithdrawnUserExcluder withdrawnUserExcluder(UserApi userApi) {
+            return new WithdrawnUserExcluder(userApi);
         }
 
         @Bean
-        SegmentStandingsLoader segmentStandingsLoader(RankCacheAdapter rankCacheAdapter,
-                SegmentStandingsCalculator calculator) {
-            return new SegmentStandingsLoader(rankCacheAdapter, calculator);
+        DifficultyCompletionReader difficultyCompletionReader(SegmentBoardQueryRepository repository) {
+            return new DifficultyCompletionReader(repository);
         }
 
         @Bean
-        KogBoardQueryService kogBoardQueryService(SegmentBoardSupport support, SegmentStandingsLoader loader) {
+        DifficultyCompletionLoader difficultyCompletionLoader(RankCacheAdapter rankCacheAdapter,
+                DifficultyCompletionReader reader) {
+            return new DifficultyCompletionLoader(rankCacheAdapter, reader);
+        }
+
+        @Bean
+        KogStandingsRanker kogStandingsRanker(ClassificationApi classificationApi,
+                StandardDifficultyApi standardDifficultyApi, WithdrawnUserExcluder withdrawnUserExcluder) {
+            return new KogStandingsRanker(classificationApi, standardDifficultyApi, withdrawnUserExcluder);
+        }
+
+        @Bean
+        KogStandingsLoader kogStandingsLoader(RankCacheAdapter rankCacheAdapter, KogStandingsRanker ranker,
+                DifficultyCompletionLoader completionLoader, DifficultyCompletionReader completionReader) {
+            return new KogStandingsLoader(rankCacheAdapter, ranker, completionLoader, completionReader);
+        }
+
+        @Bean
+        KogBoardQueryService kogBoardQueryService(SegmentBoardSupport support, KogStandingsLoader loader) {
             return new KogBoardQueryService(support, loader);
         }
     }

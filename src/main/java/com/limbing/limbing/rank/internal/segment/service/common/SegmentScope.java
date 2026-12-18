@@ -1,4 +1,4 @@
-package com.limbing.limbing.rank.internal.segment.service;
+package com.limbing.limbing.rank.internal.segment.service.common;
 
 import com.limbing.limbing.rank.internal.segment.dto.SegmentGymResponse;
 import com.limbing.limbing.rank.internal.util.ClimbDateWindow;

@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
+import com.limbing.limbing.rank.internal.segment.service.common.SegmentStanding;
 
 /**
  * [INTERNAL] 한 보드에서 평가 대상 사용자의 TOP3 진입과, 이미 TOP3 로 표시된 사용자의 이탈을 가른다 (RANK-008 C).

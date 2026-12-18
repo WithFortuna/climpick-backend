@@ -1,7 +1,8 @@
-package com.limbing.limbing.rank.internal.segment.service;
+package com.limbing.limbing.rank.internal.segment.service.kog;
 
 import java.math.BigDecimal;
 import java.util.List;
+import com.limbing.limbing.rank.internal.segment.service.common.SegmentStanding;
 
 /**
  * [INTERNAL] KOG 전체 순위 (RANK-005 ⑤). {@code available=false} 면 통합 난이도 미매핑 암장이라 순위가 없다.

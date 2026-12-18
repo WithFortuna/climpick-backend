@@ -2,7 +2,7 @@ package com.limbing.limbing.rank.internal.segment.dto;
 
 import java.math.BigDecimal;
 
-import com.limbing.limbing.rank.internal.segment.service.PacePusherStandings.PacePusherStanding;
+import com.limbing.limbing.rank.internal.segment.service.pacepusher.PacePusherStandings.PacePusherStanding;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 

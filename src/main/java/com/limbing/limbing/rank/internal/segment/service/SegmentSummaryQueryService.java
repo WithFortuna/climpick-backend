@@ -14,13 +14,22 @@ import com.limbing.limbing.rank.internal.segment.dto.ChampionRowResponse;
 import com.limbing.limbing.rank.internal.segment.dto.KogRowResponse;
 import com.limbing.limbing.rank.internal.segment.dto.PacePusherRowResponse;
 import com.limbing.limbing.rank.internal.segment.dto.SegmentIdentity;
+import com.limbing.limbing.rank.internal.segment.dto.SegmentSummaryResponse;
 import com.limbing.limbing.rank.internal.segment.dto.SegmentSummaryResponse.ChampionPreview;
 import com.limbing.limbing.rank.internal.segment.dto.SegmentSummaryResponse.KogPreview;
 import com.limbing.limbing.rank.internal.segment.dto.SegmentSummaryResponse.PacePusherPreview;
-import com.limbing.limbing.rank.internal.segment.dto.SegmentSummaryResponse;
-import com.limbing.limbing.rank.internal.segment.service.ChampionStandings.ChampionStanding;
-import com.limbing.limbing.rank.internal.segment.service.KogStandings.KogStanding;
-import com.limbing.limbing.rank.internal.segment.service.PacePusherStandings.PacePusherStanding;
+import com.limbing.limbing.rank.internal.segment.service.champion.ChampionAxis;
+import com.limbing.limbing.rank.internal.segment.service.champion.ChampionDifficultySelector;
+import com.limbing.limbing.rank.internal.segment.service.champion.ChampionStandings.ChampionStanding;
+import com.limbing.limbing.rank.internal.segment.service.champion.ChampionStandingsLoader;
+import com.limbing.limbing.rank.internal.segment.service.common.SegmentBoardSupport;
+import com.limbing.limbing.rank.internal.segment.service.common.SegmentScope;
+import com.limbing.limbing.rank.internal.segment.service.common.SegmentStanding;
+import com.limbing.limbing.rank.internal.segment.service.kog.KogStandings;
+import com.limbing.limbing.rank.internal.segment.service.kog.KogStandings.KogStanding;
+import com.limbing.limbing.rank.internal.segment.service.kog.KogStandingsLoader;
+import com.limbing.limbing.rank.internal.segment.service.pacepusher.PacePusherStandings.PacePusherStanding;
+import com.limbing.limbing.rank.internal.segment.service.pacepusher.PacePusherStandingsLoader;
 
 import lombok.RequiredArgsConstructor;
 
@@ -30,29 +39,31 @@ import lombok.RequiredArgsConstructor;
  * <p>신원(차단 목록·사용자 요약)은 세 보드에 보일 사용자를 모아 한 번만 부른다.
  *
  * <p>트랜잭션을 열지 않는다 — 순위 캐시(Redis)를 트랜잭션 밖에서 다루기 위해서다. DB 읽기는 협력 객체
- * ({@link SegmentBoardSupport}, {@link SegmentStandingsCalculator} 등)가 메서드마다 읽기 전용 트랜잭션으로 한다.
+ * ({@link SegmentBoardSupport}, 보드별 ranker 등)가 메서드마다 읽기 전용 트랜잭션으로 한다.
  */
 @Service
 @RequiredArgsConstructor
 public class SegmentSummaryQueryService {
 
     private final SegmentBoardSupport segmentBoardSupport;
-    private final SegmentStandingsLoader segmentStandingsLoader;
+    private final KogStandingsLoader kogStandingsLoader;
+    private final PacePusherStandingsLoader pacePusherStandingsLoader;
+    private final ChampionStandingsLoader championStandingsLoader;
     private final ChampionDifficultySelector championDifficultySelector;
 
     public SegmentSummaryResponse getSummary(Long viewerId, Long gymId, String period) {
         SegmentScope scope = segmentBoardSupport.resolve(viewerId, gymId, period);
 
-        KogStandings kog = segmentStandingsLoader.kog(scope.gymId(), scope.period(), scope.window());
+        KogStandings kog = kogStandingsLoader.standings(scope.gymId(), scope.period(), scope.window());
         Preview<KogStanding> kogPreview = preview(kog.standings(), viewerId);
         Preview<PacePusherStanding> pacePreview = preview(
-                segmentStandingsLoader.pacePusher(scope.gymId(), scope.period(), scope.window()).standings(),
+                pacePusherStandingsLoader.standings(scope.gymId(), scope.period(), scope.window()).standings(),
                 viewerId);
-        ChampionAxis axis = segmentStandingsLoader.championAxis(scope.gymId(), scope.period(), scope.window());
+        ChampionAxis axis = championStandingsLoader.axis(scope.gymId(), scope.period(), scope.window());
         Optional<ChampionAxis.Difficulty> difficulty =
                 championDifficultySelector.select(viewerId, scope, axis, null);
         Preview<ChampionStanding> championPreview = preview(difficulty
-                .map(selected -> segmentStandingsLoader.champion(scope.gymId(), scope.period(), scope.window(),
+                .map(selected -> championStandingsLoader.standings(scope.gymId(), scope.period(), scope.window(),
                         selected.gymDifficultyId()).standings())
                 .orElse(List.of()), viewerId);
 

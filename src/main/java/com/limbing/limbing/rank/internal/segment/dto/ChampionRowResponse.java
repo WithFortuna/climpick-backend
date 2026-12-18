@@ -2,7 +2,7 @@ package com.limbing.limbing.rank.internal.segment.dto;
 
 import java.time.LocalDate;
 
-import com.limbing.limbing.rank.internal.segment.service.ChampionStandings.ChampionStanding;
+import com.limbing.limbing.rank.internal.segment.service.champion.ChampionStandings.ChampionStanding;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 

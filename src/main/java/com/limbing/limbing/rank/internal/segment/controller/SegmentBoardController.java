@@ -11,10 +11,10 @@ import com.limbing.limbing.rank.internal.segment.dto.ChampionBoardResponse;
 import com.limbing.limbing.rank.internal.segment.dto.KogBoardResponse;
 import com.limbing.limbing.rank.internal.segment.dto.PacePusherBoardResponse;
 import com.limbing.limbing.rank.internal.segment.dto.SegmentSummaryResponse;
-import com.limbing.limbing.rank.internal.segment.service.ChampionBoardQueryService;
-import com.limbing.limbing.rank.internal.segment.service.KogBoardQueryService;
-import com.limbing.limbing.rank.internal.segment.service.PacePusherBoardQueryService;
 import com.limbing.limbing.rank.internal.segment.service.SegmentSummaryQueryService;
+import com.limbing.limbing.rank.internal.segment.service.champion.ChampionBoardQueryService;
+import com.limbing.limbing.rank.internal.segment.service.kog.KogBoardQueryService;
+import com.limbing.limbing.rank.internal.segment.service.pacepusher.PacePusherBoardQueryService;
 
 import lombok.RequiredArgsConstructor;
 

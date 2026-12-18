@@ -1,4 +1,4 @@
-package com.limbing.limbing.rank.internal.segment.service;
+package com.limbing.limbing.rank.internal.segment.service.common;
 
 import java.util.List;
 

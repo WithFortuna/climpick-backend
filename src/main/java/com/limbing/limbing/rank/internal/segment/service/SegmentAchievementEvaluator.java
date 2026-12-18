@@ -22,6 +22,11 @@ import com.limbing.limbing.rank.internal.achievement.repository.SegmentStandingI
 import com.limbing.limbing.rank.internal.achievement.repository.SegmentStandingJpaEntity;
 import com.limbing.limbing.rank.internal.achievement.repository.SegmentStandingJpaRepository;
 import com.limbing.limbing.rank.internal.config.RankAchievementProperties;
+import com.limbing.limbing.rank.internal.segment.service.champion.ChampionStandingsLoader;
+import com.limbing.limbing.rank.internal.segment.service.common.SegmentStanding;
+import com.limbing.limbing.rank.internal.segment.service.kog.KogStandings;
+import com.limbing.limbing.rank.internal.segment.service.kog.KogStandingsLoader;
+import com.limbing.limbing.rank.internal.segment.service.pacepusher.PacePusherStandingsLoader;
 import com.limbing.limbing.rank.internal.util.SegmentPeriod;
 
 import lombok.RequiredArgsConstructor;
@@ -42,7 +47,9 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class SegmentAchievementEvaluator {
 
-    private final SegmentStandingsLoader segmentStandingsLoader;
+    private final KogStandingsLoader kogStandingsLoader;
+    private final PacePusherStandingsLoader pacePusherStandingsLoader;
+    private final ChampionStandingsLoader championStandingsLoader;
     private final SegmentScopeLockJpaRepository segmentScopeLockJpaRepository;
     private final SegmentStandingJpaRepository segmentStandingJpaRepository;
     private final RankAchievementProperties rankAchievementProperties;
@@ -79,13 +86,13 @@ public class SegmentAchievementEvaluator {
     private Optional<List<? extends SegmentStanding>> standingsOf(Long gymId, SegmentAchievementScope scope) {
         return switch (scope.board()) {
             case KOG -> {
-                KogStandings kog = segmentStandingsLoader.kogFresh(gymId, scope.window());
+                KogStandings kog = kogStandingsLoader.freshStandings(gymId, scope.window());
                 yield kog.available() ? Optional.of(kog.standings()) : Optional.empty();
             }
             case PACE_PUSHER -> Optional.of(
-                    segmentStandingsLoader.pacePusherFresh(gymId, scope.period(), scope.window()).standings());
+                    pacePusherStandingsLoader.freshStandings(gymId, scope.period(), scope.window()).standings());
             case CHAMPION -> Optional.of(
-                    segmentStandingsLoader.championFresh(gymId, scope.window(), scope.gymDifficultyId())
+                    championStandingsLoader.freshStandings(gymId, scope.window(), scope.gymDifficultyId())
                             .standings());
         };
     }

@@ -1,8 +1,9 @@
-package com.limbing.limbing.rank.internal.segment.service;
+package com.limbing.limbing.rank.internal.segment.service.champion;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
+import com.limbing.limbing.rank.internal.segment.service.common.SegmentStanding;
 
 /** [INTERNAL] Champion 한 난이도의 전체 순위 (RANK-005 ⑦). */
 public record ChampionStandings(List<ChampionStanding> standings) {

@@ -1,4 +1,4 @@
-package com.limbing.limbing.rank.internal.segment.service;
+package com.limbing.limbing.rank.internal.segment.service.champion;
 
 import java.util.Comparator;
 import java.util.Optional;
@@ -10,19 +10,20 @@ import org.springframework.transaction.annotation.Transactional;
 import com.limbing.limbing.common.exception.BusinessException;
 import com.limbing.limbing.rank.internal.exception.RankErrorType;
 import com.limbing.limbing.rank.internal.segment.repository.SegmentBoardQueryRepository;
+import com.limbing.limbing.rank.internal.segment.service.common.SegmentScope;
 
 import lombok.RequiredArgsConstructor;
 
 /** [INTERNAL] Champion 선택 난이도 해석 (RANK-005 ⑦). 상세 목록과 메인이 같은 규칙을 쓴다. */
 @Component
 @RequiredArgsConstructor
-class ChampionDifficultySelector {
+public class ChampionDifficultySelector {
 
     private final SegmentBoardQueryRepository segmentBoardQueryRepository;
 
     /** 요청 난이도가 있으면 그것, 없으면 기본 난이도. */
     @Transactional(readOnly = true)
-    Optional<ChampionAxis.Difficulty> select(Long viewerId, SegmentScope scope, ChampionAxis axis,
+    public Optional<ChampionAxis.Difficulty> select(Long viewerId, SegmentScope scope, ChampionAxis axis,
             Long gymDifficultyId) {
         return gymDifficultyId == null
                 ? defaultDifficulty(viewerId, scope, axis)
