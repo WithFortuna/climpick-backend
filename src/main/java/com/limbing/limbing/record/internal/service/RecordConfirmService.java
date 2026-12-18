@@ -42,8 +42,6 @@ public class RecordConfirmService {
             throw new RecordBusinessException(RecordErrorType.RECORD_FORBIDDEN);
         }
 
-        // 응답 유실 뒤 재시도로 다시 온 확정 — 상태를 바꾸지 않으므로 outbox 재적재(후처리 중복)와
-        // 통계 캐시 무효화를 하지 않고 현재 상태만 돌려준다.
         if (record.isAlreadyConfirmed()) {
             return new ConfirmUploadResponse(record.getId(), record.getStatus());
         }
@@ -51,9 +49,6 @@ public class RecordConfirmService {
         workoutSessionVersionGuard.joinVersionCheck(record);
         record.startProcessing();
 
-        // 후처리 작업 요청을 같은 트랜잭션의 outbox 에 적재한다(Transactional Outbox).
-        // 상태 전이(PROCESSING)와 작업 요청이 원자적으로 커밋되므로, 커밋 이후 서버가 죽어도
-        // sweeper 가 재발행하고 durable 큐가 이어받아 작업이 유실되지 않는다.
         outboxService.enqueue(record.getId(), record.getObjectKey());
 
         // 이 전이(PENDING→PROCESSING)만으로는 통계가 바뀌지 않는다 — 모집단은 COMPLETED 뿐이라
